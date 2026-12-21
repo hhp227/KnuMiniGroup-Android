@@ -5,10 +5,6 @@ import android.util.Log;
 
 import androidx.annotation.NonNull;
 
-import com.android.volley.Request;
-import com.android.volley.Response;
-import com.android.volley.VolleyError;
-import com.android.volley.toolbox.StringRequest;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.DatabaseReference;
@@ -17,17 +13,11 @@ import com.google.firebase.database.Query;
 import com.google.firebase.database.ValueEventListener;
 import com.google.firebase.storage.FirebaseStorage;
 import com.google.firebase.storage.StorageReference;
-import com.hhp227.knu_minigroup.app.AppController;
-import com.hhp227.knu_minigroup.app.EndPoint;
 import com.hhp227.knu_minigroup.dto.ArticleItem;
 import com.hhp227.knu_minigroup.dto.GroupItem;
 import com.hhp227.knu_minigroup.dto.User;
 import com.hhp227.knu_minigroup.helper.Callback;
 import com.hhp227.knu_minigroup.helper.StorageCleaner;
-
-import net.htmlparser.jericho.Element;
-import net.htmlparser.jericho.Source;
-
 
 import java.io.ByteArrayOutputStream;
 import java.util.AbstractMap;
@@ -144,45 +134,29 @@ public class GroupRemoteDataSource {
         });
     }
 
-    public void getGroup(String cookie, String groupId, String groupImage, Callback callback) {
-        String params = "?CLUB_GRP_ID=" + groupId;
+    /**
+     * LMS 서버가 닫혀 그룹 수정 폼을 긁어올 수 없으므로 Firebase의 그룹 정보를 그대로 읽는다.
+     * 그룹 설정 화면이 기존 값을 채우는 용도다 (DefaultSettingViewModel 참고).
+     */
+    public void getGroup(String groupKey, Callback callback) {
+        DatabaseReference databaseReference = FirebaseDatabase.getInstance().getReference("Groups");
 
         callback.onLoading();
-        AppController.getInstance().addToRequestQueue(new StringRequest(Request.Method.GET, EndPoint.MODIFY_GROUP + params, new Response.Listener<String>() {
+        databaseReference.child(groupKey).addListenerForSingleValueEvent(new ValueEventListener() {
             @Override
-            public void onResponse(String response) {
-                try {
-                    Source source = new Source(response);
-                    GroupItem groupItem = new GroupItem();
-                    String joinType = "0";
+            public void onDataChange(@NonNull DataSnapshot dataSnapshot) {
+                GroupItem groupItem = dataSnapshot.getValue(GroupItem.class);
 
-                    for (Element rbElement : source.getFirstElementByClass("radiobox").getAllElementsByClass("chktype")) {
-                        if (rbElement.toString().contains("checked")) {
-                            joinType = rbElement.getAttributeValue("value");
-                        }
-                    }
-                    groupItem.setId(groupId);
-                    groupItem.setImage(groupImage);
-                    groupItem.setName(source.getElementById("wrtGroup").getAttributeValue("value"));
-                    groupItem.setDescription(source.getElementById("wrtExplain").getContent().toString());
-                    groupItem.setJoinType(joinType);
+                if (groupItem != null) {
                     callback.onSuccess(groupItem);
-                } catch (Exception e) {
-                    callback.onFailure(e);
+                } else {
+                    callback.onFailure(new Exception("그룹 정보를 찾을 수 없습니다."));
                 }
             }
-        }, new Response.ErrorListener() {
-            @Override
-            public void onErrorResponse(VolleyError error) {
-                callback.onFailure(error);
-            }
-        }) {
-            @Override
-            public Map<String, String> getHeaders() {
-                Map<String, String> headers = new HashMap<>();
 
-                headers.put("Cookie", cookie);
-                return headers;
+            @Override
+            public void onCancelled(@NonNull DatabaseError databaseError) {
+                callback.onFailure(databaseError.toException());
             }
         });
     }

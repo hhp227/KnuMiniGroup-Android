@@ -36,8 +36,8 @@ public class GroupRepository {
         mGroupRemoteDataSource.getPopularGroupList(cookie, callback);
     }
 
-    public void getGroup(String cookie, String groupId, String groupImage, Callback callback) {
-        mGroupRemoteDataSource.getGroup(cookie, groupId, groupImage, callback);
+    public void getGroup(String groupKey, Callback callback) {
+        mGroupRemoteDataSource.getGroup(groupKey, callback);
     }
 
     public void addGroup(String cookie, User user, Bitmap bitmap, String title, String description, String type, Callback callback) {

@@ -57,8 +57,8 @@ public class DefaultSettingViewModel extends ViewModel {
         String groupImage = savedStateHandle.get(GROUP_IMAGE);
 
         mGroupImage.setValue(groupImage);
-        if (mGroupId != null) {
-            loadGroupSetting(groupImage);
+        if (mGroupKey != null) {
+            loadGroupSetting();
         }
     }
 
@@ -130,8 +130,8 @@ public class DefaultSettingViewModel extends ViewModel {
         }
     }
 
-    private void loadGroupSetting(String groupImage) {
-        mGroupRepository.getGroup(mCookieManager.getCookie(EndPoint.LOGIN), mGroupId, groupImage, new Callback() {
+    private void loadGroupSetting() {
+        mGroupRepository.getGroup(mGroupKey, new Callback() {
             @Override
             public <T> void onSuccess(T data) {
                 GroupItem groupItem = (GroupItem) data;
