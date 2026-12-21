@@ -29,7 +29,7 @@ public class SettingsActivity extends AppCompatActivity {
         String groupId = getIntent().getStringExtra("grp_id");
         String groupImage = getIntent().getStringExtra("grp_img");
         String key = getIntent().getStringExtra("key");
-        final List<Fragment> fragmentList = Arrays.asList(MemberManagementFragment.newInstance(groupId), DefaultSettingFragment.newInstance(groupId, groupImage, key));
+        final List<Fragment> fragmentList = Arrays.asList(MemberManagementFragment.newInstance(groupId, key), DefaultSettingFragment.newInstance(groupId, groupImage, key));
         FragmentPagerAdapter adapter = new FragmentPagerAdapter(getSupportFragmentManager(), FragmentPagerAdapter.BEHAVIOR_RESUME_ONLY_CURRENT_FRAGMENT) {
             @Override
             public int getCount() {

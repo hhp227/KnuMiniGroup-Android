@@ -1,15 +1,16 @@
 package com.hhp227.knu_minigroup.fragment;
 
+import android.content.DialogInterface;
 import android.os.Bundle;
-import android.os.Handler;
-import android.os.Looper;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.AdapterView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
@@ -26,6 +27,8 @@ import java.util.List;
 public class MemberManagementFragment extends Fragment implements OnFragmentMemberManagementEventListener {
     private static final String GROUP_ID = "grp_id";
 
+    private static final String GROUP_KEY = "key";
+
     private MemberListAdapter mAdapter;
 
     private FragmentMemberBinding mBinding;
@@ -35,11 +38,12 @@ public class MemberManagementFragment extends Fragment implements OnFragmentMemb
     public MemberManagementFragment() {
     }
 
-    public static MemberManagementFragment newInstance(String grpId) {
+    public static MemberManagementFragment newInstance(String grpId, String key) {
         MemberManagementFragment fragment = new MemberManagementFragment();
         Bundle args = new Bundle();
 
         args.putString(GROUP_ID, grpId);
+        args.putString(GROUP_KEY, key);
         fragment.setArguments(args);
         return fragment;
     }
@@ -59,6 +63,16 @@ public class MemberManagementFragment extends Fragment implements OnFragmentMemb
         mBinding.setLifecycleOwner(getViewLifecycleOwner());
         mBinding.setHandler(this);
         mBinding.lvMember.setAdapter(mAdapter);
+        mBinding.lvMember.setOnItemClickListener(new AdapterView.OnItemClickListener() {
+            @Override
+            public void onItemClick(AdapterView<?> parent, View v, int position, long id) {
+                MemberItem memberItem = (MemberItem) parent.getItemAtPosition(position);
+
+                if (memberItem.pending) {
+                    showJoinRequestDialog(memberItem);
+                }
+            }
+        });
         observeViewModelData();
     }
 
@@ -70,13 +84,27 @@ public class MemberManagementFragment extends Fragment implements OnFragmentMemb
 
     @Override
     public void onRefresh() {
-        new Handler(Looper.getMainLooper()).postDelayed(new Runnable() {
-            @Override
-            public void run() {
-                mViewModel.refresh();
-                mBinding.srlMember.setRefreshing(false);
-            }
-        }, 1000);
+        mViewModel.refresh();
+    }
+
+    private void showJoinRequestDialog(final MemberItem memberItem) {
+        new AlertDialog.Builder(requireContext())
+                .setTitle("가입 신청")
+                .setMessage(memberItem.name + "님의 가입 신청을 승인하시겠습니까?")
+                .setPositiveButton("승인", new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+                        mViewModel.approve(memberItem);
+                    }
+                })
+                .setNegativeButton("거절", new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+                        mViewModel.reject(memberItem);
+                    }
+                })
+                .setNeutralButton("취소", null)
+                .show();
     }
 
     private void observeViewModelData() {

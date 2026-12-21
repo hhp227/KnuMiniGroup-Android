@@ -18,7 +18,6 @@ public interface EndPoint {
     String MODIFY_GROUP = BASE_URL + "/ilos/community/share_group_modify.acl";
     String UPDATE_GROUP = BASE_URL + "/ilos/community/share_group_update.acl";
     String DELETE_GROUP = BASE_URL + "/ilos/community/share_group_delete.acl";
-    String GROUP_MEMBER_LIST = BASE_URL + "/ilos/community/share_group_member_list.acl";
     String GROUP_IMAGE_UPDATE = BASE_URL + "/ilos/community/share_group_image_update.acl";
     String GROUP_ARTICLE_LIST = BASE_URL + "/ilos/community/share_list.acl";
     String WRITE_ARTICLE = BASE_URL + "/ilos/community/share_insert.acl";
