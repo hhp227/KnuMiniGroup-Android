@@ -115,17 +115,18 @@ public class Tab2ViewModel extends ViewModel {
                     mItemList.postValue(list);
                 } catch (Exception e) {
                     mLoading.postValue(false);
+                    mItemList.postValue(Collections.singletonList(new HashMap<>()));
                     mMessage.postValue(e.getMessage());
                 }
             }
         }, new Response.ErrorListener() {
             @Override
             public void onErrorResponse(VolleyError error) {
-                if (error.getMessage() != null) {
-                    VolleyLog.e(error.getMessage());
-                    mLoading.postValue(false);
-                    mMessage.postValue(error.getMessage());
-                }
+                // 연결 실패는 메시지가 null이라 조건을 걸면 로딩이 끝나지 않고 달력도 사라진다.
+                VolleyLog.e("%s", error.getMessage());
+                mLoading.postValue(false);
+                mItemList.postValue(Collections.singletonList(new HashMap<>()));
+                mMessage.postValue(error.getMessage() != null ? error.getMessage() : "학사일정을 불러오지 못했습니다.");
             }
         }));
     }

@@ -16,15 +16,11 @@ import com.google.firebase.database.Query;
 import com.google.firebase.database.ValueEventListener;
 import com.google.firebase.storage.FirebaseStorage;
 import com.google.firebase.storage.StorageReference;
-import com.hhp227.knu_minigroup.app.EndPoint;
 import com.hhp227.knu_minigroup.dto.ArticleItem;
 import com.hhp227.knu_minigroup.dto.User;
 import com.hhp227.knu_minigroup.dto.YouTubeItem;
 import com.hhp227.knu_minigroup.helper.Callback;
 import com.hhp227.knu_minigroup.helper.StorageCleaner;
-
-import net.htmlparser.jericho.Element;
-import net.htmlparser.jericho.HTMLElementName;
 
 import java.io.ByteArrayOutputStream;
 import java.util.AbstractMap;
@@ -249,74 +245,7 @@ public class ArticleRemoteDataSource {
         return firebaseUser != null ? firebaseUser.getUid() : "anonymous";
     }
 
-    private void fetchArticleDataFromFirebase(ArticleItem articleItem, String articleKey, Callback callback) {
-        DatabaseReference databaseReference = FirebaseDatabase.getInstance().getReference("Articles");
 
-        databaseReference.child(mGroupKey).child(articleKey).addListenerForSingleValueEvent(new ValueEventListener() {
-            @Override
-            public void onDataChange(@NonNull DataSnapshot dataSnapshot) {
-                ArticleItem value = dataSnapshot.getValue(ArticleItem.class);
 
-                if (value != null) {
-                    articleItem.setUid(value.getUid());
-                }
-                callback.onSuccess(articleItem);
-            }
 
-            @Override
-            public void onCancelled(@NonNull DatabaseError databaseError) {
-                callback.onFailure(databaseError.toException());
-            }
-        });
-    }
-
-    private String contentExtractor(Element listCont) {
-        StringBuilder sb = new StringBuilder();
-
-        for (Element childElement : listCont.getChildElements()) {
-            sb.append(childElement.getTextExtractor().toString().concat("\n"));
-        }
-        return sb.toString().trim();
-    }
-
-    private List<String> imageExtract(Element listCont) {
-        List<String> result = new ArrayList<>();
-
-        for (Element p : listCont.getAllElements(HTMLElementName.P)) {
-            try {
-                if (p.getFirstElement(HTMLElementName.IMG) != null) {
-                    Element image = p.getFirstElement(HTMLElementName.IMG);
-                    String imageUrl = !image.getAttributeValue("src").contains("http") ? EndPoint.BASE_URL + image.getAttributeValue("src") : image.getAttributeValue("src");
-
-                    result.add(imageUrl);
-                }
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
-        }
-        return result;
-    }
-
-    private YouTubeItem youtubeExtract(Element listCont) {
-        YouTubeItem youTubeItem = null;
-        int position = 0;
-
-        for (Element p : listCont.getAllElements(HTMLElementName.P)) {
-            try {
-                if (p.getFirstElement(HTMLElementName.IMG) != null) {
-                    position++;
-                } else if (p.getFirstElementByClass("youtube-player") != null) {
-                    Element youtube = p.getFirstElementByClass("youtube-player");
-                    String youtubeUrl = youtube.getAttributeValue("src");
-                    String youtubeId = youtubeUrl.substring(youtubeUrl.lastIndexOf("/") + 1, youtubeUrl.lastIndexOf("?"));
-                    String thumbnail = "https://i.ytimg.com/vi/" + youtubeId + "/mqdefault.jpg";
-                    youTubeItem = new YouTubeItem(youtubeId, null, null, thumbnail, null);
-                    youTubeItem.position = position;
-                }
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
-        }
-        return youTubeItem;
-    }
 }
