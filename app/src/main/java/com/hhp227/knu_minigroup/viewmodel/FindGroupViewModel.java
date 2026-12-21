@@ -6,6 +6,7 @@ import com.hhp227.knu_minigroup.app.AppController;
 import com.hhp227.knu_minigroup.data.GroupRepository;
 import com.hhp227.knu_minigroup.dto.GroupItem;
 import com.hhp227.knu_minigroup.helper.Callback;
+import com.hhp227.knu_minigroup.helper.PreferenceManager;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -18,6 +19,8 @@ public class FindGroupViewModel extends ListViewModel<Map.Entry<String, GroupIte
 
     private final CookieManager mCookieManager = AppController.getInstance().getCookieManager();
 
+    private final PreferenceManager mPreferenceManager = AppController.getInstance().getPreferenceManager();
+
     private final GroupRepository mGroupRepository = new GroupRepository();
 
     public FindGroupViewModel() {
@@ -25,7 +28,7 @@ public class FindGroupViewModel extends ListViewModel<Map.Entry<String, GroupIte
     }
 
     public void fetchGroupList(int offset) {
-        mGroupRepository.getNotJoinedGroupList(offset, LIMIT, new Callback() {
+        mGroupRepository.getNotJoinedGroupList(mPreferenceManager.getUser(), offset, LIMIT, new Callback() {
             @Override
             public <T> void onSuccess(T data) {
                 List<Map.Entry<String, GroupItem>> groupItemList = (List<Map.Entry<String, GroupItem>>) data;

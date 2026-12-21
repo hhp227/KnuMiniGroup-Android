@@ -1,5 +1,7 @@
 package com.hhp227.knu_minigroup.dto;
 
+import com.google.firebase.database.Exclude;
+
 import java.util.Map;
 
 public class GroupItem {
@@ -46,10 +48,13 @@ public class GroupItem {
         isAd = ad;
     }
 
+    // 사용자마다 다른 값이라 Firebase에 저장하지 않는다 (읽을 때 GroupRemoteDataSource가 authorUid로 채운다)
+    @Exclude
     public boolean isAdmin() {
         return isAdmin;
     }
 
+    @Exclude
     public void setAdmin(boolean admin) {
         isAdmin = admin;
     }
