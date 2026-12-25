@@ -55,6 +55,18 @@ public class BindingAdapters {
         }
     }
 
+    @BindingAdapter("replyCount")
+    public static void setReplyCount(TextView view, String replyCount) {
+        int count = 0;
+
+        try {
+            count = replyCount != null ? Integer.parseInt(replyCount.trim()) : 0;
+        } catch (NumberFormatException e) {
+            Log.w("BindingAdapters", "댓글 수 형식 오류: " + replyCount);
+        }
+        view.setText(count > 0 ? "댓글 " + count : "댓글");
+    }
+
     @BindingAdapter(value = {"userImageUrl", "cookie"}, requireAll = false)
     public static void loadUserImage(ImageView view, String url, String cookie) {
         if (url != null && !url.isEmpty()) {
