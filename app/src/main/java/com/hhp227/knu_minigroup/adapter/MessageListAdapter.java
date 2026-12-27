@@ -94,9 +94,19 @@ public class MessageListAdapter extends BaseAdapter {
         return !mMessageItems.get(position).getFrom().equals(mUid) ? MSG_TYPE_LEFT : MSG_TYPE_RIGHT;
     }
 
+    /*그날의 첫 메시지이면 날짜를, 아니면 null을 반환*/
+    private String getDateText(int position) {
+        String date = getDate(mMessageItems.get(position).getTimestamp());
+        return position == 0 || !date.equals(getDate(mMessageItems.get(position - 1).getTimestamp())) ? date : null;
+    }
+
+    private static String getDate(long time) {
+        return new SimpleDateFormat("yyyy.MM.dd", Locale.getDefault()).format(time);
+    }
+
     /*이전 메시지와 같은 시간, 같은 사람이 보낸 메시지인지 판별*/
     private boolean isContinuation(MessageItem messageItem, int position) {
-        return position > 0
+        return getDateText(position) == null
                 && getTimeStamp(mMessageItems.get(position - 1).getTimestamp()).equals(getTimeStamp(messageItem.getTimestamp()))
                 && mMessageItems.get(position - 1).getFrom().equals(messageItem.getFrom());
     }
@@ -104,6 +114,7 @@ public class MessageListAdapter extends BaseAdapter {
     /*다음 메시지와 같은 시간, 같은 사람이 보낸 메시지이면 타임스탬프를 숨김*/
     private boolean hideTimestamp(MessageItem messageItem, int position) {
         return position + 1 != mMessageItems.size()
+                && getDateText(position + 1) == null
                 && getTimeStamp(messageItem.getTimestamp()).equals(getTimeStamp(mMessageItems.get(position + 1).getTimestamp()))
                 && messageItem.getFrom().equals(mMessageItems.get(position + 1).getFrom());
     }
@@ -121,6 +132,7 @@ public class MessageListAdapter extends BaseAdapter {
 
         public void bind(MessageItem messageItem, int position) {
             mBinding.setMessageItem(messageItem);
+            mBinding.setDateText(getDateText(position));
             mBinding.setIsContinuation(isContinuation(messageItem, position));
             mBinding.setTimestamp(hideTimestamp(messageItem, position) ? "" : getTimeStamp(messageItem.getTimestamp()));
             mBinding.setCookie(AppController.getInstance().getCookieManager().getCookie(EndPoint.LOGIN));
@@ -137,6 +149,7 @@ public class MessageListAdapter extends BaseAdapter {
 
         public void bind(MessageItem messageItem, int position) {
             mBinding.setMessageItem(messageItem);
+            mBinding.setDateText(getDateText(position));
             mBinding.setIsContinuation(isContinuation(messageItem, position));
             mBinding.setTimestamp(hideTimestamp(messageItem, position) ? "" : getTimeStamp(messageItem.getTimestamp()));
             mBinding.executePendingBindings();

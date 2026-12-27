@@ -37,4 +37,5 @@
     <string name="native_ad">ca-app-pub-3940256099942544/2247696110</string>
     <string name="network_offline">인터넷 연결이 끊겼습니다</string>
     <string name="network_recovered">인터넷에 다시 연결되었습니다</string>
+    <string name="chat_jump_to_bottom">아래로 이동</string>
 </resources>

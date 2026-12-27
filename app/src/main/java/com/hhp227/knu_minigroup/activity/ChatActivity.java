@@ -22,9 +22,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class ChatActivity extends AppCompatActivity {
+    private static final int JUMP_TO_BOTTOM_ITEM_THRESHOLD = 4;
+
+    private static final int SMOOTH_SCROLL_ITEM_COUNT = 20;
+
     private int mCurrentScrollState;
 
     private boolean mHasSelection;
+
+    private boolean mIsJumpToBottomVisible;
 
     private ActivityChatBinding mBinding;
 
@@ -82,6 +88,7 @@ public class ChatActivity extends AppCompatActivity {
         mBinding.setViewModel(mViewModel);
         mBinding.setLifecycleOwner(this);
         mBinding.lvMessage.setAdapter(mAdapter);
+        mBinding.tvJumpToBottom.setOnClickListener(view -> jumpToBottom());
         mBinding.etInputMsg.setOnFocusChangeListener(new View.OnFocusChangeListener() {
             @Override
             public void onFocusChange(View view, boolean hasFocus) {
@@ -99,6 +106,12 @@ public class ChatActivity extends AppCompatActivity {
             @Override
             public void onScroll(AbsListView view, int firstVisibleItem, int visibleItemCount, int totalItemCount) {
                 mHasSelection = firstVisibleItem + visibleItemCount > totalItemCount - 20;
+                int lastVisibleItem = firstVisibleItem + visibleItemCount - 1;
+                // ListView는 남은 스크롤 거리를 알려주지 않아 보이는 메시지의 평균 높이로 추정한다
+                int remainingHeight = visibleItemCount == 0 ? 0
+                        : view.getHeight() / visibleItemCount * (totalItemCount - 1 - lastVisibleItem);
+
+                updateJumpToBottomButton(lastVisibleItem, totalItemCount, remainingHeight);
                 if (firstVisibleItem == 0 && mCurrentScrollState != SCROLL_STATE_IDLE) {
                     mViewModel.fetchPreviousPage();
                 }
@@ -127,6 +140,53 @@ public class ChatActivity extends AppCompatActivity {
             public void onChanged(ChatViewModel.InputMessageFormState inputMessageFormState) {
                 if (inputMessageFormState != null && inputMessageFormState.messageError != null) {
                     Toast.makeText(ChatActivity.this, inputMessageFormState.messageError, Toast.LENGTH_SHORT).show();
+                }
+            }
+        });
+    }
+
+    // 최신 메시지에서 멀어졌을 때만 버튼을 보인다 — 아래에 메시지가 5개 이상 남았거나 화면 높이보다 더 올라간 경우
+    private void updateJumpToBottomButton(int lastVisibleItem, int itemCount, int remainingHeight) {
+        if (mBinding != null) {
+            int itemsBelow = itemCount - 1 - lastVisibleItem;
+            boolean isVisible = lastVisibleItem >= 0 && itemsBelow > 0
+                    && (itemsBelow > JUMP_TO_BOTTOM_ITEM_THRESHOLD || remainingHeight > mBinding.lvMessage.getHeight());
+
+            if (mIsJumpToBottomVisible != isVisible) {
+                mIsJumpToBottomVisible = isVisible;
+                View button = mBinding.tvJumpToBottom;
+                float hiddenOffset = 32 * getResources().getDisplayMetrics().density;
+
+                button.animate().cancel();
+                if (isVisible) {
+                    if (button.getVisibility() != View.VISIBLE) {
+                        button.setAlpha(0f);
+                        button.setTranslationY(hiddenOffset);
+                        button.setVisibility(View.VISIBLE);
+                    }
+                    button.animate().alpha(1f).translationY(0f);
+                } else {
+                    button.animate().alpha(0f).translationY(hiddenOffset).withEndAction(() -> button.setVisibility(View.INVISIBLE));
+                }
+            }
+        }
+    }
+
+    // 멀리 있으면 마지막 근처까지 먼저 건너뛴 뒤 부드럽게 내려간다
+    private void jumpToBottom() {
+        int lastPosition = mAdapter.getCount() - 1;
+
+        if (lastPosition < 0) {
+            return;
+        }
+        if (lastPosition - mBinding.lvMessage.getLastVisiblePosition() > SMOOTH_SCROLL_ITEM_COUNT) {
+            mBinding.lvMessage.setSelection(lastPosition - SMOOTH_SCROLL_ITEM_COUNT);
+        }
+        mBinding.lvMessage.post(new Runnable() {
+            @Override
+            public void run() {
+                if (mBinding != null) {
+                    mBinding.lvMessage.smoothScrollToPosition(lastPosition);
                 }
             }
         });

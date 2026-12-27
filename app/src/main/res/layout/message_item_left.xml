@@ -9,6 +9,10 @@
         <import type="com.hhp227.knu_minigroup.app.EndPoint" />
 
         <variable
+                name="dateText"
+                type="String" />
+
+        <variable
                 name="messageItem"
                 type="com.hhp227.knu_minigroup.dto.MessageItem" />
 
@@ -34,6 +38,14 @@
             android:paddingTop="@{isContinuation ? 0f : 10f}"
             android:paddingStart="5dp"
             android:paddingBottom="5dp">
+
+        <include
+                android:id="@+id/date_chip"
+                layout="@layout/message_date_chip"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="5dp"
+                app:dateText="@{dateText}" />
 
         <LinearLayout
                 android:layout_width="wrap_content"
