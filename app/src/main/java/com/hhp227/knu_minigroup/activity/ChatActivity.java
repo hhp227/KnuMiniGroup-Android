@@ -57,6 +57,13 @@ public class ChatActivity extends AppCompatActivity {
     }
 
     @Override
+    protected void onStart() {
+        super.onStart();
+        // 처음 불러오기에 실패했다면 화면에 돌아올 때 다시 시도한다
+        mViewModel.fetchInitialPage();
+    }
+
+    @Override
     protected void onDestroy() {
         super.onDestroy();
         mBinding = null;
@@ -126,6 +133,13 @@ public class ChatActivity extends AppCompatActivity {
         mViewModel.getScrollEvent().observe(this, new Observer<ChatViewModel.ScrollEvent>() {
             @Override
             public void onChanged(ChatViewModel.ScrollEvent scrollEvent) {
+                if (scrollEvent != null && scrollEvent.received) {
+                    // 지난 메시지를 읽는 중(버튼이 떠 있을 때)이면 읽던 위치를 유지한다
+                    if (!mIsJumpToBottomVisible) {
+                        mBinding.lvMessage.setSelection(scrollEvent.itemCount - 1);
+                    }
+                    return;
+                }
                 if (scrollEvent == null || (!scrollEvent.initialLoad && !mHasSelection && !scrollEvent.requestedMore)) {
                     return;
                 }
