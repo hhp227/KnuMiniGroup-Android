@@ -35,4 +35,6 @@
     <string name="action_group_menu2">Test2</string>
     <string name="title_activity_ver_info">버젼 정보</string>
     <string name="native_ad">ca-app-pub-3940256099942544/2247696110</string>
+    <string name="network_offline">인터넷 연결이 끊겼습니다</string>
+    <string name="network_recovered">인터넷에 다시 연결되었습니다</string>
 </resources>

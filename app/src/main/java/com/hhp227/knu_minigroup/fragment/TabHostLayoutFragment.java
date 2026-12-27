@@ -21,6 +21,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentPagerAdapter;
 import com.bumptech.glide.Glide;
+import com.bumptech.glide.request.RequestOptions;
 import com.google.android.material.tabs.TabLayout;
 import com.hhp227.knu_minigroup.R;
 import com.hhp227.knu_minigroup.activity.CreateArticleActivity;
@@ -160,6 +161,7 @@ public class TabHostLayoutFragment extends Fragment {
         if (mGroupImage != null && !mGroupImage.contains("share_nophoto")) {
             Glide.with(this)
                     .load(mGroupImage)
+                    .apply(RequestOptions.placeholderOf(R.drawable.image_placeholder).error(R.drawable.image_placeholder))
                     .into(mBinding.ivHeader);
             mBinding.ivTitle.setVisibility(View.INVISIBLE);
             mBinding.gradient.setVisibility(View.VISIBLE);
