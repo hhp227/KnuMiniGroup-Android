@@ -95,7 +95,12 @@ public class ChatActivity extends AppCompatActivity {
         mBinding.setViewModel(mViewModel);
         mBinding.setLifecycleOwner(this);
         mBinding.lvMessage.setAdapter(mAdapter);
-        mBinding.tvJumpToBottom.setOnClickListener(view -> jumpToBottom());
+        mBinding.tvJumpToBottom.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                jumpToBottom();
+            }
+        });
         mBinding.etInputMsg.setOnFocusChangeListener(new View.OnFocusChangeListener() {
             @Override
             public void onFocusChange(View view, boolean hasFocus) {
