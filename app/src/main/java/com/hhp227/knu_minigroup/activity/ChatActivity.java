@@ -15,6 +15,7 @@ import androidx.lifecycle.ViewModelProvider;
 import com.hhp227.knu_minigroup.adapter.MessageListAdapter;
 import com.hhp227.knu_minigroup.databinding.ActivityChatBinding;
 import com.hhp227.knu_minigroup.dto.MessageItem;
+import com.hhp227.knu_minigroup.helper.NotificationHelper;
 import com.hhp227.knu_minigroup.helper.ReportHelper;
 import com.hhp227.knu_minigroup.viewmodel.ChatViewModel;
 
@@ -61,6 +62,15 @@ public class ChatActivity extends AppCompatActivity {
         super.onStart();
         // 처음 불러오기에 실패했다면 화면에 돌아올 때 다시 시도한다
         mViewModel.fetchInitialPage();
+        mViewModel.keepNotificationAsRead();
+        NotificationHelper.enterChatRoom(this, getIntent().getStringExtra("uid"));
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        mViewModel.removeNotificationObserver();
+        NotificationHelper.leaveChatRoom(getIntent().getStringExtra("uid"));
     }
 
     @Override
@@ -185,7 +195,12 @@ public class ChatActivity extends AppCompatActivity {
                     }
                     button.animate().alpha(1f).translationY(0f);
                 } else {
-                    button.animate().alpha(0f).translationY(hiddenOffset).withEndAction(() -> button.setVisibility(View.INVISIBLE));
+                    button.animate().alpha(0f).translationY(hiddenOffset).withEndAction(new Runnable() {
+                        @Override
+                        public void run() {
+                            button.setVisibility(View.INVISIBLE);
+                        }
+                    });
                 }
             }
         }

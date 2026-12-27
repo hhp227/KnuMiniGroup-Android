@@ -12,6 +12,7 @@ import com.hhp227.knu_minigroup.data.local.AuthLocalDataSource;
 import com.hhp227.knu_minigroup.data.remote.AuthRemoteDataSource;
 import com.hhp227.knu_minigroup.dto.User;
 import com.hhp227.knu_minigroup.helper.Callback;
+import com.hhp227.knu_minigroup.helper.NotificationHelper;
 
 public class AuthRepository {
     private final AuthRemoteDataSource mAuthRemoteDataSource;
@@ -115,6 +116,12 @@ public class AuthRepository {
     }
 
     public void logout() {
+        User user = mAuthLocalDataSource.getUser();
+
+        if (user != null && user.getUid() != null) {
+            new NotificationRepository().unregisterToken(user.getUid());
+        }
+        NotificationHelper.cancelAll(AppController.getInstance());
         mAuthRemoteDataSource.signOut();
         mAuthLocalDataSource.clearUser();
         mCookieManager.removeAllCookies(new ValueCallback<Boolean>() {

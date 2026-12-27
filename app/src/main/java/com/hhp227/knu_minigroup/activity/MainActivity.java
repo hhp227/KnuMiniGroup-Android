@@ -1,6 +1,9 @@
 package com.hhp227.knu_minigroup.activity;
 
+import android.Manifest;
 import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.MenuItem;
 
@@ -13,6 +16,7 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.ActionBarDrawerToggle;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
+import androidx.core.content.ContextCompat;
 import androidx.core.view.GravityCompat;
 import androidx.databinding.DataBindingUtil;
 import androidx.fragment.app.Fragment;
@@ -65,6 +69,10 @@ public class MainActivity extends AppCompatActivity implements OnActivityMainEve
                 }
             }
         });
+
+        if (savedInstanceState == null) {
+            requestNotificationPermission();
+        }
 
         // Sample AdMob app ID: ca-app-pub-3940256099942544~3347511713
         MobileAds.initialize(this, new OnInitializationCompleteListener() {
@@ -156,6 +164,17 @@ public class MainActivity extends AppCompatActivity implements OnActivityMainEve
         mViewModel.logout();
         startActivity(intent);
         finish();
+    }
+
+    private void requestNotificationPermission() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+                && ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            registerForActivityResult(new ActivityResultContracts.RequestPermission(), new ActivityResultCallback<Boolean>() {
+                @Override
+                public void onActivityResult(Boolean o) {
+                }
+            }).launch(Manifest.permission.POST_NOTIFICATIONS);
+        }
     }
 
     private void subscribeUi(NavHeaderMainBinding navHeaderMainBinding) {

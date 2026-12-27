@@ -4,6 +4,7 @@ import android.text.TextUtils;
 import android.util.Log;
 import androidx.annotation.NonNull;
 import androidx.core.util.Consumer;
+import com.google.android.gms.tasks.OnSuccessListener;
 import com.google.firebase.database.*;
 import com.hhp227.knu_minigroup.dto.MemberItem;
 import com.hhp227.knu_minigroup.helper.Callback;
@@ -57,7 +58,12 @@ public class UserRemoteDataSource {
                         members.put(snapshot.getKey(), Boolean.TRUE.equals(snapshot.getValue(Boolean.class)));
                     }
                 }
-                fetchJoinTimes(groupKey, authorUid, groupTimestamp, joinTimes -> fetchManagedMembers(members, authorUid, joinTimes, callback));
+                fetchJoinTimes(groupKey, authorUid, groupTimestamp, new Consumer<Map<String, Long>>() {
+                    @Override
+                    public void accept(Map<String, Long> joinTimes) {
+                        fetchManagedMembers(members, authorUid, joinTimes, callback);
+                    }
+                });
             }
 
             @Override
@@ -166,7 +172,12 @@ public class UserRemoteDataSource {
             public void onDataChange(@NonNull DataSnapshot dataSnapshot) {
                 if (Boolean.FALSE.equals(dataSnapshot.getValue(Boolean.class))) {
                     databaseReference.updateChildren(childUpdates)
-                            .addOnSuccessListener(unused -> callback.onSuccess(uid))
+                            .addOnSuccessListener(new OnSuccessListener<Void>() {
+                                @Override
+                                public void onSuccess(Void unused) {
+                                    callback.onSuccess(uid);
+                                }
+                            })
                             .addOnFailureListener(callback::onFailure);
                 } else {
                     callback.onFailure(new IllegalStateException("이미 처리되었거나 취소된 신청입니다."));

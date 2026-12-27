@@ -110,7 +110,12 @@ public class ArticleActivity extends MyYouTubeBaseActivity implements OnActivity
                 }
                 return true;
             case 2:
-                showDeleteConfirmDialog("게시글을 삭제하시겠습니까?", () -> mViewModel.deleteArticle());
+                showDeleteConfirmDialog("게시글을 삭제하시겠습니까?", new Runnable() {
+                    @Override
+                    public void run() {
+                        mViewModel.deleteArticle();
+                    }
+                });
                 return true;
             case 3:
                 ArticleItem reportedArticle = mViewModel.getArticle().getValue();
