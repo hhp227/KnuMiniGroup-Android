@@ -46,7 +46,7 @@ public interface EndPoint {
 
     // 학교 URL
     String URL_KNU = "https://www.knu.ac.kr";
-    String URL_SCHEDULE = URL_KNU + "/wbbs/wbbs/user/yearSchedule/xmlResponse.action?schedule.search_date={YEAR-MONTH}";
+    String URL_SCHEDULE = URL_KNU + "/wbbs/wbbs/user/yearSchedule/index.action?menu_idx=43&vo.search_year={YEAR}";
     String URL_SHUTTLE = URL_KNU + "/wbbs/wbbs/contents/index.action?menu_url=intro/{SHUTTLE}&menu_idx=27";
     String URL_KNU_NOTICE = URL_KNU + "/wbbs/wbbs/bbs/btin/list.action?bbs_cde=1&btin.page={PAGE}&popupDeco=false&btin.search_type=&btin.search_text=&menu_idx=67";
     String URL_KNULIBRARY_SEAT = "http://seat.knu.ac.kr/smufu-api/pc/{ID}/rooms-at-seat";

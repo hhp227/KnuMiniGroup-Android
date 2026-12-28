@@ -1,24 +1,12 @@
 package com.hhp227.knu_minigroup.viewmodel;
 
-import android.util.Log;
-
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
-import com.android.volley.Request;
-import com.android.volley.Response;
-import com.android.volley.VolleyError;
-import com.android.volley.VolleyLog;
-import com.android.volley.toolbox.StringRequest;
-import com.hhp227.knu_minigroup.app.AppController;
-import com.hhp227.knu_minigroup.app.EndPoint;
-import com.hhp227.knu_minigroup.helper.DateUtil;
+import com.hhp227.knu_minigroup.data.ScheduleRepository;
+import com.hhp227.knu_minigroup.helper.Callback;
 
-import org.xmlpull.v1.XmlPullParser;
-import org.xmlpull.v1.XmlPullParserFactory;
-
-import java.io.StringReader;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Collections;
@@ -34,6 +22,8 @@ public class Tab2ViewModel extends ViewModel {
     private final MutableLiveData<String> mMessage = new MutableLiveData<>();
 
     private final MutableLiveData<Calendar> mCalendar = new MutableLiveData<>(Calendar.getInstance());
+
+    private final ScheduleRepository mScheduleRepository = new ScheduleRepository();
 
     public LiveData<Calendar> getCalendar() {
         return mCalendar;
@@ -70,64 +60,44 @@ public class Tab2ViewModel extends ViewModel {
     }
 
     public void fetchDataTask(Calendar calendar) {
-        String year = String.valueOf(calendar.get(Calendar.YEAR));
-        String month = String.format("%02d", calendar.get(Calendar.MONTH) + 1);
-        String endPoint = EndPoint.URL_SCHEDULE.replace("{YEAR-MONTH}", year.concat(month));
+        int year = calendar.get(Calendar.YEAR);
+        int month = calendar.get(Calendar.MONTH) + 1;
 
-        mLoading.postValue(true);
-        AppController.getInstance().addToRequestQueue(new StringRequest(Request.Method.GET, endPoint, new Response.Listener<String>() {
+        mScheduleRepository.getAcademicSchedule(year, month, new Callback() {
+            @SuppressWarnings("unchecked")
             @Override
-            public void onResponse(String response) {
-                try {
+            public <T> void onSuccess(T data) {
+                // 응답을 기다리는 사이 다른 달로 넘겼다면 버린다
+                if (isSelected(year, month)) {
                     List<Map<String, String>> list = new ArrayList<>();
-                    Map<String, String> map = new HashMap<>();
-                    XmlPullParserFactory factory = XmlPullParserFactory.newInstance();
-                    XmlPullParser parser = factory.newPullParser();
-                    parser.setInput(new StringReader(response));
-                    int eventType = parser.getEventType();
 
-                    list.add(new HashMap<>());
-                    while (eventType != XmlPullParser.END_DOCUMENT) {
-                        switch (eventType) {
-                            case XmlPullParser.START_TAG:
-                                switch (parser.getName()) {
-                                    case "entry":
-                                        map = new HashMap<>();
-                                        break;
-                                    case "date":
-                                        map.put("날짜", DateUtil.getCalendarStamp(parser.nextText()));
-                                        break;
-                                    case "title":
-                                        try {
-                                            map.put("내용", parser.nextText());
-                                        } catch (Exception e) {
-                                            Log.e("Tab2ViewModel", e.getMessage());
-                                        }
-                                        break;
-                                }
-                                break;
-                            case XmlPullParser.END_TAG:
-                                if (parser.getName().equals("entry")) list.add(map);
-                        }
-                        eventType = parser.next();
-                    }
+                    list.add(new HashMap<>()); // 0번은 달력 헤더 자리
+                    list.addAll((List<Map<String, String>>) data);
                     mLoading.postValue(false);
                     mItemList.postValue(list);
-                } catch (Exception e) {
-                    mLoading.postValue(false);
-                    mItemList.postValue(Collections.singletonList(new HashMap<>()));
-                    mMessage.postValue(e.getMessage());
                 }
             }
-        }, new Response.ErrorListener() {
+
             @Override
-            public void onErrorResponse(VolleyError error) {
-                // 연결 실패는 메시지가 null이라 조건을 걸면 로딩이 끝나지 않고 달력도 사라진다.
-                VolleyLog.e("%s", error.getMessage());
-                mLoading.postValue(false);
-                mItemList.postValue(Collections.singletonList(new HashMap<>()));
-                mMessage.postValue(error.getMessage() != null ? error.getMessage() : "학사일정을 불러오지 못했습니다.");
+            public void onFailure(Throwable throwable) {
+                if (isSelected(year, month)) {
+                    mLoading.postValue(false);
+                    mItemList.postValue(Collections.singletonList(new HashMap<>()));
+                    // 연결 실패는 메시지가 null이다
+                    mMessage.postValue(throwable.getMessage() != null ? throwable.getMessage() : "학사일정을 불러오지 못했습니다.");
+                }
             }
-        }));
+
+            @Override
+            public void onLoading() {
+                mLoading.postValue(true);
+            }
+        });
+    }
+
+    private boolean isSelected(int year, int month) {
+        Calendar calendar = mCalendar.getValue();
+
+        return calendar != null && calendar.get(Calendar.YEAR) == year && calendar.get(Calendar.MONTH) + 1 == month;
     }
 }

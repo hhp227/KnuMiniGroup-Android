@@ -38,6 +38,7 @@ import com.hhp227.knu_minigroup.app.EndPoint;
 import com.hhp227.knu_minigroup.databinding.ActivityMainBinding;
 import com.hhp227.knu_minigroup.databinding.NavHeaderMainBinding;
 import com.hhp227.knu_minigroup.fragment.BusFragment;
+import com.hhp227.knu_minigroup.fragment.ChatListFragment;
 import com.hhp227.knu_minigroup.fragment.GroupMainFragment;
 import com.hhp227.knu_minigroup.fragment.MealFragment;
 import com.hhp227.knu_minigroup.fragment.SeatFragment;
@@ -107,6 +108,9 @@ public class MainActivity extends AppCompatActivity implements OnActivityMainEve
                         fragment = MealFragment.newInstance();
                         break;
                     case R.id.nav_menu7:
+                        fragment = ChatListFragment.newInstance();
+                        break;
+                    case R.id.nav_menu8:
                         logout();
                         break;
                 }

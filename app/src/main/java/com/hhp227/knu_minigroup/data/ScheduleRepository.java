@@ -13,4 +13,8 @@ public class ScheduleRepository {
     public void getSCShuttleSchedule(Callback callback) {
         mScheduleRemoteDataSource.getSCShuttleSchedule(callback);
     }
+
+    public void getAcademicSchedule(int year, int month, Callback callback) {
+        mScheduleRemoteDataSource.getAcademicSchedule(year, month, callback);
+    }
 }

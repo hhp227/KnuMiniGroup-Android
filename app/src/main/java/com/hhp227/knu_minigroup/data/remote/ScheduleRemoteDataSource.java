@@ -1,6 +1,7 @@
 package com.hhp227.knu_minigroup.data.remote;
 
 import android.text.TextUtils;
+import android.util.Log;
 import com.android.volley.Request;
 import com.android.volley.Response;
 import com.android.volley.VolleyError;
@@ -13,8 +14,13 @@ import net.htmlparser.jericho.HTMLElementName;
 import net.htmlparser.jericho.Source;
 
 import java.util.*;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 public class ScheduleRemoteDataSource {
+    // 일정 문구에 적힌 날짜 (예: "정시모집 원서접수 (1.4.~1.7.)"의 1.4와 1.7)
+    private static final Pattern DATE_PATTERN = Pattern.compile("(\\d{1,2})\\.\\s*(\\d{1,2})");
+
     public void getDCShuttleSchedule(Callback callback) {
         StringRequest stringRequest = new StringRequest(Request.Method.GET, EndPoint.URL_SHUTTLE.replace("{SHUTTLE}", "map03"), new Response.Listener<String>() {
             @Override
@@ -106,5 +112,71 @@ public class ScheduleRemoteDataSource {
 
         callback.onLoading();
         AppController.getInstance().addToRequestQueue(stringRequest);
+    }
+
+    // 선택한 달에 걸쳐 있는 학사일정을 가져온다
+    public void getAcademicSchedule(int year, int month, Callback callback) {
+        String endPoint = EndPoint.URL_SCHEDULE.replace("{YEAR}", String.valueOf(year));
+        StringRequest stringRequest = new StringRequest(Request.Method.GET, endPoint, new Response.Listener<String>() {
+            @Override
+            public void onResponse(String response) {
+                try {
+                    callback.onSuccess(parseSchedule(response, month));
+                } catch (Exception e) {
+                    Log.e("ScheduleRemoteDataSource", "학사일정 형식 오류: " + endPoint, e);
+                    callback.onFailure(new Exception("학사일정을 불러오지 못했습니다."));
+                }
+            }
+        }, new Response.ErrorListener() {
+            @Override
+            public void onErrorResponse(VolleyError error) {
+                callback.onFailure(error);
+            }
+        });
+
+        callback.onLoading();
+        AppController.getInstance().addToRequestQueue(stringRequest);
+    }
+
+    // 1년치 일정이 <li><span class="day">01.04(월)</span>시무식 (1.4.)</li> 형태로 내려온다. 이 중 선택한 달에 걸쳐 있는 일정만 고른다
+    private static List<Map<String, String>> parseSchedule(String response, int month) {
+        List<Map<String, String>> list = new ArrayList<>();
+        Element calendar = new Source(response.substring(response.indexOf("<div id=\"calendar\""))).getElementById("calendar");
+
+        for (Element li : calendar.getAllElements(HTMLElementName.LI)) {
+            Element day = li.getFirstElementByClass("day");
+
+            if (day != null) {
+                String start = day.getTextExtractor().toString().substring(0, 5);
+                String content = new Source(li.getSource().subSequence(day.getEnd(), li.getEndTag().getBegin())).getTextExtractor().toString();
+                String end = getEndDate(start, content);
+                int startMonth = Integer.parseInt(start.substring(0, 2));
+                int endMonth = Integer.parseInt(end.substring(0, 2));
+
+                // 해를 넘기는 일정(12.28 ~ 01.04)은 끝나는 달이 더 작다
+                if (startMonth == month || startMonth < month && month <= endMonth) {
+                    Map<String, String> map = new HashMap<>();
+
+                    map.put("date", start.equals(end) ? start : start + " ~ " + end);
+                    map.put("content", content);
+                    list.add(map);
+                }
+            }
+        }
+        return list;
+    }
+
+    // 끝나는 날은 따로 내려오지 않으므로 기간(~)이 적힌 문구의 마지막 날짜를 쓴다
+    private static String getEndDate(String start, String content) {
+        String end = start;
+
+        if (content.contains("~")) {
+            Matcher matcher = DATE_PATTERN.matcher(content);
+
+            while (matcher.find()) {
+                end = String.format(Locale.US, "%02d.%02d", Integer.parseInt(matcher.group(1)), Integer.parseInt(matcher.group(2)));
+            }
+        }
+        return end;
     }
 }
