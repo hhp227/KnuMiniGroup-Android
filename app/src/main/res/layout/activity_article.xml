@@ -108,7 +108,7 @@
                                 android:layout_height="wrap_content"
                                 android:padding="10dp"
                                 android:text="전송"
-                                android:textColor="@android:color/darker_gray"
+                                android:textColor="@{viewModel.reply.empty ? @android:color/darker_gray : @android:color/white}"
                                 android:textStyle="bold" />
 
                     </androidx.cardview.widget.CardView>
