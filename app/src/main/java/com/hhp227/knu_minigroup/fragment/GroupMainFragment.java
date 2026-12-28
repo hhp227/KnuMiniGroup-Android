@@ -30,6 +30,7 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.google.android.material.snackbar.Snackbar;
 import com.hhp227.knu_minigroup.R;
+import com.hhp227.knu_minigroup.activity.ArticleActivity;
 import com.hhp227.knu_minigroup.activity.CreateGroupActivity;
 import com.hhp227.knu_minigroup.activity.FindGroupActivity;
 import com.hhp227.knu_minigroup.activity.GroupActivity;
@@ -38,8 +39,12 @@ import com.hhp227.knu_minigroup.activity.NotificationActivity;
 import com.hhp227.knu_minigroup.activity.RequestActivity;
 import com.hhp227.knu_minigroup.adapter.GroupGridAdapter;
 import com.hhp227.knu_minigroup.databinding.FragmentGroupMainBinding;
+import com.hhp227.knu_minigroup.dto.ArticleItem;
 import com.hhp227.knu_minigroup.dto.GroupItem;
+import com.hhp227.knu_minigroup.dto.RecentArticleItem;
+import com.hhp227.knu_minigroup.dto.User;
 import com.hhp227.knu_minigroup.handler.OnFragmentGroupMainEventListener;
+import com.hhp227.knu_minigroup.viewmodel.GroupInfoViewModel;
 import com.hhp227.knu_minigroup.viewmodel.GroupMainViewModel;
 import com.hhp227.knu_minigroup.viewmodel.NotificationViewModel;
 
@@ -97,6 +102,8 @@ public class GroupMainFragment extends Fragment implements OnFragmentGroupMainEv
                 if (result.getResultCode() == Activity.RESULT_OK) {
                     mViewModel.refresh();
                     ((MainActivity) requireActivity()).updateProfileImage();
+                } else {
+                    mViewModel.refreshRecentArticleList();
                 }
             }
         });
@@ -137,6 +144,7 @@ public class GroupMainFragment extends Fragment implements OnFragmentGroupMainEv
             public void onClick(View v) {
                 switch (v.getId()) {
                     case R.id.b_find:
+                    case R.id.tv_recommend_more:
                         mActivityResultLauncher.launch(new Intent(getContext(), FindGroupActivity.class));
                         return;
                     case R.id.b_create:
@@ -144,6 +152,9 @@ public class GroupMainFragment extends Fragment implements OnFragmentGroupMainEv
                 }
             }
         });
+        mAdapter.setOnRecentArticleClickListener(this::openArticle);
+        mAdapter.setOnRecommendGroupClickListener(this::showGroupInfo);
+        getChildFragmentManager().setFragmentResultListener(GroupInfoFragment.REQUEST_JOIN, getViewLifecycleOwner(), (requestKey, result) -> mViewModel.refresh());
         mBinding.rvGroup.setAdapter(mAdapter);
         mBinding.srlGroup.setColorSchemeResources(android.R.color.holo_blue_bright, android.R.color.holo_green_light, android.R.color.holo_orange_light, android.R.color.holo_red_light);
         mBinding.bnvGroupButton.getMenu().getItem(0).setCheckable(false);
@@ -247,6 +258,8 @@ public class GroupMainFragment extends Fragment implements OnFragmentGroupMainEv
                 mAdapter.submitPopularGroupList(groupItemList);
             }
         });
+        mViewModel.getRecentArticleItemList().observe(getViewLifecycleOwner(), recentArticleItemList -> mAdapter.submitRecentArticleList(recentArticleItemList));
+        mViewModel.getRecommendedGroupItemList().observe(getViewLifecycleOwner(), groupItemList -> mAdapter.submitRecommendedGroupList(groupItemList));
         mViewModel.getMessage().observe(getViewLifecycleOwner(), new Observer<String>() {
             @Override
             public void onChanged(String message) {
@@ -255,6 +268,42 @@ public class GroupMainFragment extends Fragment implements OnFragmentGroupMainEv
                 }
             }
         });
+    }
+
+    private void openArticle(RecentArticleItem item) {
+        GroupItem groupItem = item.getGroup();
+        ArticleItem articleItem = item.getArticle();
+        User user = mViewModel.getUser();
+        Intent intent = new Intent(getContext(), ArticleActivity.class);
+
+        intent.putExtra("admin", groupItem.isAdmin());
+        intent.putExtra("grp_id", groupItem.getId());
+        intent.putExtra("grp_nm", groupItem.getName());
+        intent.putExtra("grp_img", groupItem.getImage());
+        intent.putExtra("position", 0);
+        intent.putExtra("auth", articleItem.isAuth() || user != null && user.getUid().equals(articleItem.getUid()));
+        intent.putExtra("isbottom", false);
+        intent.putExtra("grp_key", item.getGroupKey());
+        intent.putExtra("artl_key", item.getArticleKey());
+        mActivityResultLauncher.launch(intent);
+    }
+
+    private void showGroupInfo(String key, GroupItem groupItem) {
+        if (getChildFragmentManager().findFragmentByTag("dialog") == null) {
+            Bundle args = new Bundle();
+            GroupInfoFragment fragment = GroupInfoFragment.newInstance();
+
+            args.putString("grp_id", groupItem.getId());
+            args.putString("grp_nm", groupItem.getName());
+            args.putString("img", groupItem.getImage());
+            args.putString("info", groupItem.getInfo());
+            args.putString("desc", groupItem.getDescription());
+            args.putString("type", groupItem.getJoinType());
+            args.putInt("btn_type", GroupInfoViewModel.TYPE_REQUEST);
+            args.putString("key", key);
+            fragment.setArguments(args);
+            fragment.show(getChildFragmentManager(), "dialog");
+        }
     }
 
     private void updateNotificationIcon() {
