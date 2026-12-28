@@ -25,6 +25,7 @@ import com.bumptech.glide.request.RequestOptions;
 import com.google.android.material.tabs.TabLayout;
 import com.hhp227.knu_minigroup.R;
 import com.hhp227.knu_minigroup.activity.CreateArticleActivity;
+import com.hhp227.knu_minigroup.activity.CreateScheduleActivity;
 import com.hhp227.knu_minigroup.databinding.FragmentTabHostLayoutBinding;
 
 import java.util.List;
@@ -38,6 +39,8 @@ public class TabHostLayoutFragment extends Fragment {
     private static final String KEY = "key";
 
     public ActivityResultLauncher<Intent> mCreateArticleResultLauncher;
+
+    private ActivityResultLauncher<Intent> mCreateScheduleResultLauncher;
 
     private boolean mIsAdmin;
 
@@ -91,6 +94,12 @@ public class TabHostLayoutFragment extends Fragment {
                 tab1Fragment.onCreateArticleActivityResult(result);
             }
         });
+        mCreateScheduleResultLauncher = registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), new ActivityResultCallback<ActivityResult>() {
+            @Override
+            public void onActivityResult(ActivityResult result) {
+                onCreateScheduleActivityResult(result);
+            }
+        });
         AppCompatActivity activity = (AppCompatActivity) getActivity();
         final List<Fragment> fragmentList = new Vector<>();
         FragmentPagerAdapter adapter = new FragmentPagerAdapter(getChildFragmentManager(), FragmentPagerAdapter.BEHAVIOR_RESUME_ONLY_CURRENT_FRAGMENT) {
@@ -115,7 +124,7 @@ public class TabHostLayoutFragment extends Fragment {
         }
         mBinding.collapsingToolbar.setTitleEnabled(false);
         fragmentList.add(tab1Fragment);
-        fragmentList.add(new Tab2Fragment());
+        fragmentList.add(Tab2Fragment.newInstance(mIsAdmin, mKey));
         fragmentList.add(Tab3Fragment.newInstance(mGroupId, mKey));
         fragmentList.add(Tab4Fragment.newInstance(mIsAdmin, mGroupId, mGroupImage, mKey));
         for (String s : getResources().getStringArray(R.array.tab_names))
@@ -126,7 +135,7 @@ public class TabHostLayoutFragment extends Fragment {
                 int position = tab.getPosition();
 
                 mBinding.viewPager.setCurrentItem(position);
-                mBinding.fab.setVisibility(position != 0 ? View.GONE : View.VISIBLE);
+                mBinding.fab.setVisibility(position > 1 ? View.GONE : View.VISIBLE);
             }
 
             @Override
@@ -152,6 +161,11 @@ public class TabHostLayoutFragment extends Fragment {
                     intent.putExtra("grp_key", mKey);
                     intent.putExtra("type", 0);
                     mCreateArticleResultLauncher.launch(intent);
+                } else {
+                    Intent intent = new Intent(getActivity(), CreateScheduleActivity.class);
+
+                    intent.putExtra("grp_key", mKey);
+                    mCreateScheduleResultLauncher.launch(intent);
                 }
             }
         });
@@ -194,6 +208,7 @@ public class TabHostLayoutFragment extends Fragment {
         mBinding.tabLayout.removeAllTabs();
         mBinding = null;
         mCreateArticleResultLauncher = null;
+        mCreateScheduleResultLauncher = null;
     }
 
     @Override
@@ -219,8 +234,20 @@ public class TabHostLayoutFragment extends Fragment {
         }
     }
 
+    private void onCreateScheduleActivityResult(ActivityResult result) {
+        for (Fragment fragment : getChildFragmentManager().getFragments()) {
+            if (fragment instanceof Tab2Fragment) {
+                ((Tab2Fragment) fragment).onCreateScheduleActivityResult(result);
+            }
+        }
+    }
+
     public void appbarLayoutExpand() {
         mBinding.appbarLayout.setExpanded(true);
+    }
+
+    public void appbarLayoutCollapse() {
+        mBinding.appbarLayout.setExpanded(false);
     }
 
     private int getStatusBarHeight() {

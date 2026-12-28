@@ -15,4 +15,6 @@
     <dimen name="design_bottom_navigation_height" tools:override="true">63dp</dimen>
     <dimen name="fab_margin">16dp</dimen>
 
+    <!-- 자동 스크롤한 일정이 추가 버튼(FAB)에 가리지 않게 두는 여백 -->
+    <dimen name="schedule_scroll_margin">80dp</dimen>
 </resources>

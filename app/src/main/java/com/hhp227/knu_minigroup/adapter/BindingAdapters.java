@@ -31,14 +31,15 @@ import com.google.android.youtube.player.YouTubePlayerView;
 import com.google.android.material.navigation.NavigationBarView;
 import com.hhp227.knu_minigroup.R;
 import com.hhp227.knu_minigroup.activity.ArticleActivity;
-import com.hhp227.knu_minigroup.calendar.ExtendedCalendarView;
 import com.hhp227.knu_minigroup.dto.TimetableItem;
 import com.hhp227.knu_minigroup.dto.YouTubeItem;
 import com.hhp227.knu_minigroup.ui.SemesterTimetableView;
 import com.hhp227.knu_minigroup.ui.TimetableView;
+import com.hhp227.knu_minigroup.ui.calendar.ExtendedCalendarView;
 
 import java.util.Calendar;
 import java.util.List;
+import java.util.Map;
 
 import static com.hhp227.knu_minigroup.adapter.GroupGridAdapter.TYPE_AD;
 import static com.hhp227.knu_minigroup.adapter.GroupGridAdapter.TYPE_GROUP;
@@ -312,15 +313,19 @@ public class BindingAdapters {
         }
     }
 
-    @BindingAdapter("calendar")
-    public static void bindCalendar(ExtendedCalendarView view, Calendar calendar) {
-        view.setCalendar(calendar);
+    @BindingAdapter(value = {"calendar", "scheduleList", "selectedDate"}, requireAll = false)
+    public static void bindCalendar(ExtendedCalendarView view, Calendar calendar, List<Map<String, String>> scheduleList, String selectedDate) {
+        view.setCalendar(calendar, scheduleList, selectedDate);
+    }
+
+    @BindingAdapter("onDayClick")
+    public static void setOnDayClickListener(ExtendedCalendarView view, ExtendedCalendarView.OnDayClickListener listener) {
+        view.setOnDayClickListener(listener);
     }
 
     @BindingAdapter(value = {"onPrevClick", "onNextClick"}, requireAll = false)
     public static void setOnCalendarClickListener(ExtendedCalendarView view, View.OnClickListener onPrevClickListener, View.OnClickListener onNextClickListener) {
-        view.prev.setOnClickListener(onPrevClickListener);
-        view.next.setOnClickListener(onNextClickListener);
+        view.setOnMonthClickListener(onPrevClickListener, onNextClickListener);
     }
 
     @BindingAdapter(value = {"dayLine", "timeLine"})
