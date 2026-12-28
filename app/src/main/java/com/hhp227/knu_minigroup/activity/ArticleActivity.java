@@ -15,6 +15,7 @@ import android.widget.ListView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AlertDialog;
+import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 import androidx.databinding.DataBindingUtil;
 import androidx.lifecycle.Observer;
@@ -29,7 +30,6 @@ import com.hhp227.knu_minigroup.dto.ArticleItem;
 import com.hhp227.knu_minigroup.dto.ReplyItem;
 import com.hhp227.knu_minigroup.fragment.Tab1Fragment;
 import com.hhp227.knu_minigroup.handler.OnActivityArticleEventListener;
-import com.hhp227.knu_minigroup.helper.MyYouTubeBaseActivity;
 import com.hhp227.knu_minigroup.helper.ReportHelper;
 import com.hhp227.knu_minigroup.viewmodel.ArticleViewModel;
 
@@ -37,7 +37,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-public class ArticleActivity extends MyYouTubeBaseActivity implements OnActivityArticleEventListener {
+public class ArticleActivity extends AppCompatActivity implements OnActivityArticleEventListener {
     private static final int UPDATE_ARTICLE = 10;
 
     private static final int UPDATE_REPLY = 20;
