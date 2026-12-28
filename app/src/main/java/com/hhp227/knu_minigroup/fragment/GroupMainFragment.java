@@ -28,6 +28,7 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
 
+import com.google.android.gms.ads.nativead.NativeAd;
 import com.google.android.material.snackbar.Snackbar;
 import com.hhp227.knu_minigroup.R;
 import com.hhp227.knu_minigroup.activity.ArticleActivity;
@@ -250,6 +251,15 @@ public class GroupMainFragment extends Fragment implements OnFragmentGroupMainEv
             @Override
             public void onChanged(List<Map.Entry<String, Object>> groupItemList) {
                 mAdapter.submitList(groupItemList);
+                if (mAdapter.hasAdvertisement()) {
+                    mViewModel.fetchNativeAd();
+                }
+            }
+        });
+        mViewModel.getNativeAd().observe(getViewLifecycleOwner(), new Observer<NativeAd>() {
+            @Override
+            public void onChanged(NativeAd nativeAd) {
+                mAdapter.submitNativeAd(nativeAd);
             }
         });
         mViewModel.getPopularItemList().observe(getViewLifecycleOwner(), new Observer<List<GroupItem>>() {
