@@ -48,7 +48,7 @@ public interface EndPoint {
     String URL_SCHEDULE = URL_KNU + "/wbbs/wbbs/user/yearSchedule/index.action?menu_idx=43&vo.search_year={YEAR}";
     String URL_SHUTTLE = URL_KNU + "/wbbs/wbbs/contents/index.action?menu_url=intro/{SHUTTLE}&menu_idx=27";
     String URL_KNU_NOTICE = URL_KNU + "/wbbs/wbbs/bbs/btin/list.action?bbs_cde=1&btin.page={PAGE}&popupDeco=false&btin.search_type=&btin.search_text=&menu_idx=67";
-    String URL_KNULIBRARY_SEAT = "http://seat.knu.ac.kr/smufu-api/pc/{ID}/rooms-at-seat";
+    String URL_KNULIBRARY_SEAT = "http://seat.knu.ac.kr/smufu-api/usage-status/rooms-at-seat?branchGroupId={ID}";
     String URL_KNU_DORM_MEAL = "http://dorm.knu.ac.kr/xml/food.php?get_mode={ID}";
     String URL_KNU_SC_DORM_MEAL = "http://dorm.knu.ac.kr/scdorm/_new_ver/";
     String URL_KNU_MEAL = "http://coop.knu.ac.kr/pages/xml_menu.php?get_mode={ID}";

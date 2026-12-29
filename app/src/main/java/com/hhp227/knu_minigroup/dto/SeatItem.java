@@ -5,20 +5,18 @@ public class SeatItem {
 
     public String name;
 
-    public int activeTotal;
+    public int total;
 
     public int occupied;
 
-    public int available;
+    // 지금 이용할 수 있는 열람실인지
+    public boolean isActive;
 
-    public String[] disable;
-
-    public SeatItem(int id, String name, int activeTotal, int occupied, int available, String[] disable) {
+    public SeatItem(int id, String name, int total, int occupied, boolean isActive) {
         this.id = id;
         this.name = name;
-        this.activeTotal = activeTotal;
+        this.total = total;
         this.occupied = occupied;
-        this.available = available;
-        this.disable = disable;
+        this.isActive = isActive;
     }
 }

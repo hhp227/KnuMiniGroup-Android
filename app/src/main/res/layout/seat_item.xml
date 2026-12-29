@@ -4,8 +4,6 @@
         xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <data>
-        <import type="com.hhp227.knu_minigroup.helper.DateUtil" />
-
         <variable
                 name="seatItem"
                 type="com.hhp227.knu_minigroup.dto.SeatItem" />
@@ -68,7 +66,7 @@
                         android:layout_alignLeft="@+id/name"
                         android:layout_alignStart="@+id/name"
                         android:layout_below="@+id/name"
-                        android:text="@{seatItem.disable == null ? `사용중 좌석` : seatItem.disable[0]}"
+                        android:text="@{seatItem.isActive ? `사용중 좌석` : `이용 불가`}"
                         android:textSize="15dp" />
 
                 <TextView
@@ -78,7 +76,7 @@
                         android:layout_alignEnd="@+id/name"
                         android:layout_alignRight="@+id/name"
                         android:layout_alignTop="@+id/text"
-                        android:text="@{seatItem.disable == null ? `[` + seatItem.occupied + `/` + seatItem.activeTotal + `]` : DateUtil.getPeriodTime(context, seatItem.disable[1]) + ` ~ ` + DateUtil.getPeriodTime(context, seatItem.disable[2])}"
+                        android:text="@{`[` + seatItem.occupied + `/` + seatItem.total + `]`}"
                         android:textSize="12dp" />
 
             </RelativeLayout>
