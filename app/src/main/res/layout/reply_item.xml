@@ -7,6 +7,8 @@
     <data>
         <import type="com.hhp227.knu_minigroup.app.EndPoint" />
 
+        <import type="com.hhp227.knu_minigroup.helper.DateUtil" />
+
         <variable
                 name="replyItem"
                 type="com.hhp227.knu_minigroup.dto.ReplyItem" />
@@ -72,7 +74,7 @@
                 android:layout_alignParentEnd="true"
                 android:layout_alignParentRight="true"
                 android:textColor="#888888"
-                android:text="@{replyItem.date}"
+                android:text="@{replyItem.timestamp > 0 ? DateUtil.getDateString(replyItem.timestamp) : replyItem.date}"
                 android:textSize="12dp"
                 tools:text="날짜" />
 

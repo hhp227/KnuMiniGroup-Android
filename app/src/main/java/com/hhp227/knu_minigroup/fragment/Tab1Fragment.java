@@ -35,6 +35,7 @@ import com.hhp227.knu_minigroup.adapter.ArticleListAdapter;
 import com.hhp227.knu_minigroup.databinding.FragmentTab1Binding;
 import com.hhp227.knu_minigroup.dto.ArticleItem;
 import com.hhp227.knu_minigroup.handler.OnFragmentTab1EventListener;
+import com.hhp227.knu_minigroup.helper.ShareHelper;
 import com.hhp227.knu_minigroup.viewmodel.Tab1ViewModel;
 
 import java.util.AbstractMap;
@@ -134,18 +135,23 @@ public class Tab1Fragment extends Fragment implements OnFragmentTab1EventListene
             @Override
             public void onItemClick(View v, int position) {
                 ArticleItem articleItem = mAdapter.getCurrentList().get(position).getValue();
-                Intent intent = new Intent(getContext(), ArticleActivity.class);
 
-                intent.putExtra("admin", mIsAdmin);
-                intent.putExtra("grp_id", mGroupId);
-                intent.putExtra("grp_nm", mGroupName);
-                intent.putExtra("grp_img", mGroupImage);
-                intent.putExtra("position", position + 1);
-                intent.putExtra("auth", articleItem.isAuth() || mViewModel.getUser().getUid().equals(articleItem.getUid()));
-                intent.putExtra("isbottom", v.getId() == R.id.ll_reply);
-                intent.putExtra("grp_key", mKey);
-                intent.putExtra("artl_key", mAdapter.getKey(position));
-                mArticleActivityResultLauncher.launch(intent);
+                if (v.getId() == R.id.ll_share) {
+                    ShareHelper.shareArticle(requireContext(), articleItem, mViewModel.isOpenGroup());
+                } else {
+                    Intent intent = new Intent(getContext(), ArticleActivity.class);
+
+                    intent.putExtra("admin", mIsAdmin);
+                    intent.putExtra("grp_id", mGroupId);
+                    intent.putExtra("grp_nm", mGroupName);
+                    intent.putExtra("grp_img", mGroupImage);
+                    intent.putExtra("position", position + 1);
+                    intent.putExtra("auth", articleItem.isAuth() || mViewModel.getUser().getUid().equals(articleItem.getUid()));
+                    intent.putExtra("isbottom", v.getId() == R.id.ll_reply);
+                    intent.putExtra("grp_key", mKey);
+                    intent.putExtra("artl_key", mAdapter.getKey(position));
+                    mArticleActivityResultLauncher.launch(intent);
+                }
             }
         });
         mBinding.srlArticleList.setColorSchemeResources(android.R.color.holo_red_light, android.R.color.holo_orange_light, android.R.color.holo_green_light, android.R.color.holo_blue_bright);

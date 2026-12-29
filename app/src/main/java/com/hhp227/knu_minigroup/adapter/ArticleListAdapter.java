@@ -95,6 +95,13 @@ public class ArticleListAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
                         mOnItemClickListener.onItemClick(v, getAdapterPosition());
                 }
             });
+            mBinding.llShare.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    if (mOnItemClickListener != null && getAdapterPosition() != RecyclerView.NO_POSITION)
+                        mOnItemClickListener.onItemClick(v, getAdapterPosition());
+                }
+            });
             mBinding.llReply.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
