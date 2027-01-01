@@ -14,6 +14,7 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.ActionBarDrawerToggle;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 import androidx.core.content.ContextCompat;
@@ -21,6 +22,7 @@ import androidx.core.view.GravityCompat;
 import androidx.databinding.DataBindingUtil;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentTransaction;
+import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.bumptech.glide.Glide;
@@ -46,6 +48,7 @@ import com.hhp227.knu_minigroup.fragment.TimetableFragment;
 import com.hhp227.knu_minigroup.fragment.UnivNoticeFragment;
 import com.hhp227.knu_minigroup.handler.OnActivityMainEventListener;
 import com.hhp227.knu_minigroup.helper.InjectorUtils;
+import com.hhp227.knu_minigroup.helper.StoreHelper;
 import com.hhp227.knu_minigroup.viewmodel.MainViewModel;
 
 public class MainActivity extends AppCompatActivity implements OnActivityMainEventListener {
@@ -56,6 +59,8 @@ public class MainActivity extends AppCompatActivity implements OnActivityMainEve
     private ActionBarDrawerToggle mDrawerToggle;
 
     private ActivityResultLauncher<Intent> mProfileActivityResultLauncher;
+
+    private AlertDialog mUpdateDialog;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -137,6 +142,11 @@ public class MainActivity extends AppCompatActivity implements OnActivityMainEve
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        // 화면이 다시 만들어지면 ViewModel에 남아있는 값으로 다시 띄운다
+        if (mUpdateDialog != null) {
+            mUpdateDialog.dismiss();
+            mUpdateDialog = null;
+        }
         mBinding.drawerLayout.removeDrawerListener(mDrawerToggle);
         mBinding = null;
         mProfileActivityResultLauncher = null;
@@ -188,9 +198,30 @@ public class MainActivity extends AppCompatActivity implements OnActivityMainEve
         }
     }
 
+    private void showUpdateDialog(int versionCode) {
+        mUpdateDialog = new AlertDialog.Builder(this)
+                .setTitle(R.string.update_title)
+                .setMessage(R.string.update_message)
+                .setPositiveButton(R.string.update_confirm, (dialog, which) -> {
+                    mViewModel.clearAvailableVersion();
+                    StoreHelper.openStore(this);
+                })
+                .setNegativeButton(R.string.update_later, (dialog, which) -> mViewModel.postponeUpdate(versionCode))
+                .setOnCancelListener(dialog -> mViewModel.postponeUpdate(versionCode))
+                .show();
+    }
+
     private void subscribeUi(NavHeaderMainBinding navHeaderMainBinding) {
         navHeaderMainBinding.setViewModel(mViewModel);
         navHeaderMainBinding.setLifecycleOwner(this);
         navHeaderMainBinding.setHandler(this);
+        mViewModel.getAvailableVersion().observe(this, new Observer<Integer>() {
+            @Override
+            public void onChanged(Integer versionCode) {
+                if (versionCode != null) {
+                    showUpdateDialog(versionCode);
+                }
+            }
+        });
     }
 }

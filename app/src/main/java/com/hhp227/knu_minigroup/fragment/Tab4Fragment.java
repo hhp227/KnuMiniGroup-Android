@@ -35,10 +35,11 @@ import com.hhp227.knu_minigroup.activity.SettingsActivity;
 import com.hhp227.knu_minigroup.activity.VerInfoActivity;
 import com.hhp227.knu_minigroup.databinding.ContentTab4Binding;
 import com.hhp227.knu_minigroup.databinding.FragmentTab4Binding;
+import com.hhp227.knu_minigroup.handler.OnFragmentTabScrollListener;
 import com.hhp227.knu_minigroup.helper.InjectorUtils;
 import com.hhp227.knu_minigroup.viewmodel.Tab4ViewModel;
 
-public class Tab4Fragment extends Fragment implements View.OnClickListener {
+public class Tab4Fragment extends Fragment implements View.OnClickListener, OnFragmentTabScrollListener {
     private FragmentTab4Binding mBinding;
 
     private Tab4ViewModel mViewModel;
@@ -127,6 +128,11 @@ public class Tab4Fragment extends Fragment implements View.OnClickListener {
         mBinding = null;
         mProfileActivityResultLauncher = null;
         mSettingsActivityResultLauncher = null;
+    }
+
+    @Override
+    public boolean isScrolledToTop() {
+        return mBinding == null || !mBinding.recyclerView.canScrollVertically(-1);
     }
 
     private void observeViewModelData() {

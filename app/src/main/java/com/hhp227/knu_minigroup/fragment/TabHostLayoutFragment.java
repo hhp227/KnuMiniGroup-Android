@@ -27,6 +27,7 @@ import com.hhp227.knu_minigroup.R;
 import com.hhp227.knu_minigroup.activity.CreateArticleActivity;
 import com.hhp227.knu_minigroup.activity.CreateScheduleActivity;
 import com.hhp227.knu_minigroup.databinding.FragmentTabHostLayoutBinding;
+import com.hhp227.knu_minigroup.handler.OnFragmentTabScrollListener;
 
 import java.util.List;
 import java.util.Vector;
@@ -136,6 +137,10 @@ public class TabHostLayoutFragment extends Fragment {
 
                 mBinding.viewPager.setCurrentItem(position);
                 mBinding.fab.setVisibility(position > 1 ? View.GONE : View.VISIBLE);
+                // 옮겨간 탭의 목록이 중간에 있으면 헤더를 접어 목록 위치와 맞춘다
+                if (!((OnFragmentTabScrollListener) fragmentList.get(position)).isScrolledToTop()) {
+                    appbarLayoutCollapse();
+                }
             }
 
             @Override

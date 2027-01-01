@@ -7,6 +7,7 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.lifecycle.viewmodel.CreationExtras;
 import androidx.lifecycle.viewmodel.ViewModelInitializer;
 
+import com.hhp227.knu_minigroup.data.AppUpdateRepository;
 import com.hhp227.knu_minigroup.data.ArticleRepository;
 import com.hhp227.knu_minigroup.data.AuthRepository;
 import com.hhp227.knu_minigroup.data.ChatRepository;
@@ -107,7 +108,11 @@ public final class InjectorUtils {
                     new NativeAdRepository()
             )),
             new ViewModelInitializer<>(LoginViewModel.class, extras -> new LoginViewModel(new AuthRepository())),
-            new ViewModelInitializer<>(MainViewModel.class, extras -> new MainViewModel(new AuthRepository(), new NotificationRepository())),
+            new ViewModelInitializer<>(MainViewModel.class, extras -> new MainViewModel(
+                    new AuthRepository(),
+                    new NotificationRepository(),
+                    new AppUpdateRepository()
+            )),
             new ViewModelInitializer<>(MemberManagementViewModel.class, extras -> new MemberManagementViewModel(
                     createSavedStateHandle(extras),
                     new UserRepository()

@@ -20,12 +20,13 @@ import com.hhp227.knu_minigroup.adapter.MemberGridAdapter;
 import com.hhp227.knu_minigroup.databinding.FragmentTab3Binding;
 import com.hhp227.knu_minigroup.dto.MemberItem;
 import com.hhp227.knu_minigroup.handler.OnFragmentTab3EventListener;
+import com.hhp227.knu_minigroup.handler.OnFragmentTabScrollListener;
 import com.hhp227.knu_minigroup.helper.InjectorUtils;
 import com.hhp227.knu_minigroup.viewmodel.Tab3ViewModel;
 
 import java.util.List;
 
-public class Tab3Fragment extends Fragment implements OnFragmentTab3EventListener {
+public class Tab3Fragment extends Fragment implements OnFragmentTab3EventListener, OnFragmentTabScrollListener {
     private MemberGridAdapter mAdapter;
 
     private FragmentTab3Binding mBinding;
@@ -92,6 +93,11 @@ public class Tab3Fragment extends Fragment implements OnFragmentTab3EventListene
     public void onDestroyView() {
         super.onDestroyView();
         mBinding = null;
+    }
+
+    @Override
+    public boolean isScrolledToTop() {
+        return mBinding == null || !mBinding.rvMember.canScrollVertically(-1);
     }
 
     @Override

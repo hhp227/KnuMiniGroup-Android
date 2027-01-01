@@ -24,13 +24,14 @@ import com.hhp227.knu_minigroup.R;
 import com.hhp227.knu_minigroup.databinding.FragmentTab2Binding;
 import com.hhp227.knu_minigroup.databinding.HeaderCalendarBinding;
 import com.hhp227.knu_minigroup.databinding.ScheduleItemBinding;
+import com.hhp227.knu_minigroup.handler.OnFragmentTabScrollListener;
 import com.hhp227.knu_minigroup.helper.DateUtil;
 import com.hhp227.knu_minigroup.helper.InjectorUtils;
 import com.hhp227.knu_minigroup.viewmodel.Tab2ViewModel;
 
 import java.util.*;
 
-public class Tab2Fragment extends Fragment {
+public class Tab2Fragment extends Fragment implements OnFragmentTabScrollListener {
     private CalendarAdapter mAdapter;
 
     private FragmentTab2Binding mBinding;
@@ -67,6 +68,11 @@ public class Tab2Fragment extends Fragment {
     public void onDestroyView() {
         super.onDestroyView();
         mBinding = null;
+    }
+
+    @Override
+    public boolean isScrolledToTop() {
+        return mBinding == null || !mBinding.rvCal.canScrollVertically(-1);
     }
 
     private void observeViewModelData() {
