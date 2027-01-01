@@ -207,7 +207,7 @@ public class MainActivity extends AppCompatActivity implements OnActivityMainEve
                     @Override
                     public void onClick(DialogInterface dialogInterface, int i) {
                         mViewModel.clearAvailableVersion();
-                        StoreHelper.openStore(getApplicationContext());
+                        StoreHelper.openStore(MainActivity.this);
                     }
                 })
                 .setNegativeButton(R.string.update_later, new DialogInterface.OnClickListener() {
