@@ -432,12 +432,25 @@ public class ChatActivity extends AppCompatActivity implements OnActivityChatEve
         new AlertDialog.Builder(this)
                 .setTitle(R.string.chat_attach_file)
                 .setMessage(getString(R.string.chat_file_send_message, file.getName(), Formatter.formatShortFileSize(this, file.getSize())))
-                .setPositiveButton("전송", (dialog, which) -> {
-                    mViewModel.clearSelectedFile();
-                    mViewModel.sendFile(file);
+                .setPositiveButton("전송", new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialogInterface, int i) {
+                        mViewModel.clearSelectedFile();
+                        mViewModel.sendFile(file);
+                    }
                 })
-                .setNegativeButton("취소", (dialog, which) -> mViewModel.clearSelectedFile())
-                .setOnCancelListener(dialog -> mViewModel.clearSelectedFile())
+                .setNegativeButton("취소", new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialogInterface, int i) {
+                        mViewModel.clearSelectedFile();
+                    }
+                })
+                .setOnCancelListener(new DialogInterface.OnCancelListener() {
+                    @Override
+                    public void onCancel(DialogInterface dialogInterface) {
+                        mViewModel.clearSelectedFile();
+                    }
+                })
                 .show();
     }
 
@@ -446,7 +459,12 @@ public class ChatActivity extends AppCompatActivity implements OnActivityChatEve
         new AlertDialog.Builder(this)
                 .setTitle("파일 받기")
                 .setMessage(getString(R.string.chat_file_open_message, messageItem.getFileName(), Formatter.formatShortFileSize(this, messageItem.getFileSize())))
-                .setPositiveButton("받기", (dialog, which) -> openFile(Uri.parse(messageItem.getFileUrl())))
+                .setPositiveButton("받기", new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialogInterface, int i) {
+                        openFile(Uri.parse(messageItem.getFileUrl()));
+                    }
+                })
                 .setNegativeButton("취소", null)
                 .show();
     }
@@ -486,10 +504,10 @@ public class ChatActivity extends AppCompatActivity implements OnActivityChatEve
 
     @Override
     public void onImageClick(MessageItem messageItem) {
-        Intent intent = new Intent(this, PictureActivity.class);
+        Intent intent = new Intent(this, PictureActivity.class)
+                .putStringArrayListExtra("images", new ArrayList<>(Collections.singletonList(messageItem.getImage())))
+                .putExtra("position", 0);
 
-        intent.putStringArrayListExtra("images", new ArrayList<>(Collections.singletonList(messageItem.getImage())));
-        intent.putExtra("position", 0);
         startActivity(intent);
     }
 
