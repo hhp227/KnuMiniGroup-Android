@@ -1,10 +1,15 @@
 package com.hhp227.knu_minigroup.data.remote;
 
+import androidx.annotation.NonNull;
+import com.google.android.gms.tasks.OnFailureListener;
+import com.google.android.gms.tasks.OnSuccessListener;
+import com.google.android.play.core.appupdate.AppUpdateInfo;
 import com.google.android.play.core.appupdate.AppUpdateManager;
 import com.google.android.play.core.appupdate.AppUpdateManagerFactory;
 import com.google.android.play.core.install.model.UpdateAvailability;
 import com.hhp227.knu_minigroup.app.AppController;
 import com.hhp227.knu_minigroup.helper.Callback;
+import org.jetbrains.annotations.NotNull;
 
 public class AppUpdateRemoteDataSource {
     private final AppUpdateManager mAppUpdateManager = AppUpdateManagerFactory.create(AppController.getInstance());
@@ -16,9 +21,19 @@ public class AppUpdateRemoteDataSource {
     public void getAvailableVersion(Callback callback) {
         callback.onLoading();
         mAppUpdateManager.getAppUpdateInfo()
-                .addOnSuccessListener(appUpdateInfo -> callback.onSuccess(
-                        appUpdateInfo.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE ? appUpdateInfo.availableVersionCode() : null
-                ))
-                .addOnFailureListener(callback::onFailure);
+                .addOnSuccessListener(new OnSuccessListener<AppUpdateInfo>() {
+                    @Override
+                    public void onSuccess(AppUpdateInfo appUpdateInfo) {
+                        callback.onSuccess(
+                                appUpdateInfo.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE ? appUpdateInfo.availableVersionCode() : null
+                        );
+                    }
+                })
+                .addOnFailureListener(new OnFailureListener() {
+                    @Override
+                    public void onFailure(@NonNull @NotNull Exception e) {
+                        callback.onFailure(e);
+                    }
+                });
     }
 }
