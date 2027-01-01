@@ -58,7 +58,7 @@ public class GroupGridAdapter extends RecyclerView.Adapter {
 
     private final List<Map.Entry<String, Object>> mCurrentList = new ArrayList<>();
 
-    private final List<GroupItem> mPopularGroupItemList = new ArrayList<>();
+    private final List<Map.Entry<String, GroupItem>> mPopularGroupItemList = new ArrayList<>();
 
     private OnItemClickListener mOnItemClickListener;
 
@@ -116,7 +116,7 @@ public class GroupGridAdapter extends RecyclerView.Adapter {
             mLoopViewPager.setAdapter(mLoopPagerAdapter);
             ((BannerHolder) holder).bind();
         } else if (holder instanceof ViewPagerHolder) {
-            ((ViewPagerHolder) holder).bind((List<GroupItem>) mCurrentList.get(position).getValue());
+            ((ViewPagerHolder) holder).bind((List<Map.Entry<String, GroupItem>>) mCurrentList.get(position).getValue());
         } else if (holder instanceof FeedHolder) {
             ((FeedHolder) holder).bind(mRecentArticleItemList);
         } else if (holder instanceof RecommendHolder) {
@@ -157,7 +157,7 @@ public class GroupGridAdapter extends RecyclerView.Adapter {
         notifyDataSetChanged();
     }
 
-    public void submitPopularGroupList(List<GroupItem> groupItemList) {
+    public void submitPopularGroupList(List<Map.Entry<String, GroupItem>> groupItemList) {
         mPopularGroupItemList.clear();
         if (groupItemList != null) {
             mPopularGroupItemList.addAll(groupItemList);
@@ -343,8 +343,26 @@ public class GroupGridAdapter extends RecyclerView.Adapter {
     }
 
     /**
-     * 인기 모임과 추천 모임이 같은 모양의 카드 페이저를 쓴다.
+     * 인기 모임과 추천 모임이 같은 모양의 카드 페이저를 쓰고, 카드를 누르면 같은 리스너로 알린다.
      */
+    private void bindGroupPager(ViewPager viewPager, List<Map.Entry<String, GroupItem>> entryList) {
+        List<GroupItem> groupItemList = new ArrayList<>();
+
+        for (Map.Entry<String, GroupItem> entry : entryList) {
+            groupItemList.add(entry.getValue());
+        }
+        setupGroupPager(viewPager, groupItemList, new GroupPagerAdapter.OnItemClickListener() {
+            @Override
+            public void onItemClick(int position) {
+                if (mOnRecommendGroupClickListener != null) {
+                    Map.Entry<String, GroupItem> entry = entryList.get(position);
+
+                    mOnRecommendGroupClickListener.onRecommendGroupClick(entry.getKey(), entry.getValue());
+                }
+            }
+        });
+    }
+
     private static void setupGroupPager(ViewPager viewPager, List<GroupItem> groupItemList, GroupPagerAdapter.OnItemClickListener onItemClickListener) {
         final int margin = 120;
         final GroupPagerAdapter groupPagerAdapter = new GroupPagerAdapter(groupItemList, onItemClickListener);
@@ -364,7 +382,7 @@ public class GroupGridAdapter extends RecyclerView.Adapter {
         viewPager.setPageMargin(margin / 4);
     }
 
-    public static class ViewPagerHolder extends RecyclerView.ViewHolder {
+    public class ViewPagerHolder extends RecyclerView.ViewHolder {
         private final GroupGridViewPagerBinding mBinding;
 
         ViewPagerHolder(GroupGridViewPagerBinding binding) {
@@ -372,8 +390,8 @@ public class GroupGridAdapter extends RecyclerView.Adapter {
             this.mBinding = binding;
         }
 
-        private void bind(List<GroupItem> groupItemList) {
-            setupGroupPager(mBinding.viewPager, groupItemList, null);
+        private void bind(List<Map.Entry<String, GroupItem>> groupItemList) {
+            bindGroupPager(mBinding.viewPager, groupItemList);
             mBinding.pbGroup.setVisibility(View.GONE);
         }
     }
@@ -439,18 +457,7 @@ public class GroupGridAdapter extends RecyclerView.Adapter {
             mBinding.llSection.setVisibility(isVisible ? View.VISIBLE : View.GONE);
             if (isVisible) {
                 mBinding.tvRecommendMore.setOnClickListener(mOnClickListener);
-                List<GroupItem> recommendItemList = new ArrayList<>();
-
-                for (Map.Entry<String, GroupItem> entry : groupItemList) {
-                    recommendItemList.add(entry.getValue());
-                }
-                setupGroupPager(mBinding.vpRecommend, recommendItemList, position -> {
-                    if (mOnRecommendGroupClickListener != null) {
-                        Map.Entry<String, GroupItem> entry = groupItemList.get(position);
-
-                        mOnRecommendGroupClickListener.onRecommendGroupClick(entry.getKey(), entry.getValue());
-                    }
-                });
+                bindGroupPager(mBinding.vpRecommend, groupItemList);
             }
         }
     }
