@@ -18,6 +18,7 @@ import com.google.android.material.snackbar.Snackbar;
 import com.hhp227.knu_minigroup.R;
 import com.hhp227.knu_minigroup.databinding.FragmentShuttleScheduleBinding;
 import com.hhp227.knu_minigroup.handler.OnFragmentListEventListener;
+import com.hhp227.knu_minigroup.helper.InjectorUtils;
 import com.hhp227.knu_minigroup.viewmodel.DCShuttleScheduleViewModel;
 
 import java.util.List;
@@ -43,7 +44,7 @@ public class DCShuttleScheduleFragment extends Fragment implements OnFragmentLis
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        mViewModel = new ViewModelProvider(this).get(DCShuttleScheduleViewModel.class);
+        mViewModel = new ViewModelProvider(this, InjectorUtils.provideViewModelFactory()).get(DCShuttleScheduleViewModel.class);
 
         mBinding.setLifecycleOwner(getViewLifecycleOwner());
         mBinding.setHandler(this);

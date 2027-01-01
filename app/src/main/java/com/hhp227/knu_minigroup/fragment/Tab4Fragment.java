@@ -35,6 +35,7 @@ import com.hhp227.knu_minigroup.activity.SettingsActivity;
 import com.hhp227.knu_minigroup.activity.VerInfoActivity;
 import com.hhp227.knu_minigroup.databinding.ContentTab4Binding;
 import com.hhp227.knu_minigroup.databinding.FragmentTab4Binding;
+import com.hhp227.knu_minigroup.helper.InjectorUtils;
 import com.hhp227.knu_minigroup.viewmodel.Tab4ViewModel;
 
 public class Tab4Fragment extends Fragment implements View.OnClickListener {
@@ -59,7 +60,7 @@ public class Tab4Fragment extends Fragment implements View.OnClickListener {
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         mBinding = FragmentTab4Binding.inflate(inflater, container, false);
-        mViewModel = new ViewModelProvider(this).get(Tab4ViewModel.class);
+        mViewModel = new ViewModelProvider(this, InjectorUtils.provideViewModelFactory()).get(Tab4ViewModel.class);
         mProfileActivityResultLauncher = registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), new ActivityResultCallback<ActivityResult>() {
             @Override
             public void onActivityResult(ActivityResult result) {

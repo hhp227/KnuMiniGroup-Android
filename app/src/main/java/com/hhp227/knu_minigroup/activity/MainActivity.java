@@ -45,6 +45,7 @@ import com.hhp227.knu_minigroup.fragment.SeatFragment;
 import com.hhp227.knu_minigroup.fragment.TimetableFragment;
 import com.hhp227.knu_minigroup.fragment.UnivNoticeFragment;
 import com.hhp227.knu_minigroup.handler.OnActivityMainEventListener;
+import com.hhp227.knu_minigroup.helper.InjectorUtils;
 import com.hhp227.knu_minigroup.viewmodel.MainViewModel;
 
 public class MainActivity extends AppCompatActivity implements OnActivityMainEventListener {
@@ -60,7 +61,7 @@ public class MainActivity extends AppCompatActivity implements OnActivityMainEve
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         mBinding = DataBindingUtil.setContentView(this, R.layout.activity_main);
-        mViewModel = new ViewModelProvider(this).get(MainViewModel.class);
+        mViewModel = new ViewModelProvider(this, InjectorUtils.provideViewModelFactory()).get(MainViewModel.class);
         mProfileActivityResultLauncher = registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), new ActivityResultCallback<ActivityResult>() {
             @Override
             public void onActivityResult(ActivityResult result) {

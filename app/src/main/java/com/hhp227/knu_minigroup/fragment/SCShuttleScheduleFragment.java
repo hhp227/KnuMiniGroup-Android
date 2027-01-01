@@ -19,6 +19,7 @@ import androidx.lifecycle.ViewModelProvider;
 import com.hhp227.knu_minigroup.R;
 import com.hhp227.knu_minigroup.databinding.FragmentShuttleScheduleScBinding;
 import com.hhp227.knu_minigroup.handler.OnFragmentListEventListener;
+import com.hhp227.knu_minigroup.helper.InjectorUtils;
 import com.hhp227.knu_minigroup.viewmodel.SCShuttleScheduleViewModel;
 
 import java.util.HashMap;
@@ -46,7 +47,7 @@ public class SCShuttleScheduleFragment extends Fragment implements OnFragmentLis
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        mViewModel = new ViewModelProvider(this).get(SCShuttleScheduleViewModel.class);
+        mViewModel = new ViewModelProvider(this, InjectorUtils.provideViewModelFactory()).get(SCShuttleScheduleViewModel.class);
         mProgressDialog = new ProgressDialog(getActivity());
 
         mBinding.setLifecycleOwner(getViewLifecycleOwner());

@@ -13,6 +13,7 @@ import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.hhp227.knu_minigroup.databinding.FragmentDormmealBinding;
+import com.hhp227.knu_minigroup.helper.InjectorUtils;
 import com.hhp227.knu_minigroup.viewmodel.BTLDormMealViewModel;
 
 public class BTLDormMealFragment extends Fragment {
@@ -27,7 +28,7 @@ public class BTLDormMealFragment extends Fragment {
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         mBinding = FragmentDormmealBinding.inflate(inflater, container, false);
-        mViewModel = new ViewModelProvider(this).get(BTLDormMealViewModel.class);
+        mViewModel = new ViewModelProvider(this, InjectorUtils.provideViewModelFactory()).get(BTLDormMealViewModel.class);
         return mBinding.getRoot();
     }
 

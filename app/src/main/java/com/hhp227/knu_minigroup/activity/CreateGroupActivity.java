@@ -27,6 +27,7 @@ import com.hhp227.knu_minigroup.databinding.ActivityCreateGroupBinding;
 import com.hhp227.knu_minigroup.dto.GroupItem;
 import com.hhp227.knu_minigroup.handler.OnActivityCreateGroupEventListener;
 import com.hhp227.knu_minigroup.helper.BitmapUtil;
+import com.hhp227.knu_minigroup.helper.InjectorUtils;
 import com.hhp227.knu_minigroup.viewmodel.CreateGroupViewModel;
 
 import java.util.Map;
@@ -44,7 +45,7 @@ public class CreateGroupActivity extends AppCompatActivity implements OnActivity
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         mBinding = DataBindingUtil.setContentView(this, R.layout.activity_create_group);
-        mViewModel = new ViewModelProvider(this).get(CreateGroupViewModel.class);
+        mViewModel = new ViewModelProvider(this, InjectorUtils.provideViewModelFactory()).get(CreateGroupViewModel.class);
         mProgressDialog = new ProgressDialog(this);
         ActivityResultCallback<ActivityResult> activityResultCallback = new ActivityResultCallback<ActivityResult>() {
             @Override

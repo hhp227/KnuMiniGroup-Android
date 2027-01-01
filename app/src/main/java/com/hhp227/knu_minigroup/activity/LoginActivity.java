@@ -15,6 +15,7 @@ import com.hhp227.knu_minigroup.R;
 import com.hhp227.knu_minigroup.app.AppController;
 import com.hhp227.knu_minigroup.databinding.ActivityLoginBinding;
 import com.hhp227.knu_minigroup.dto.User;
+import com.hhp227.knu_minigroup.helper.InjectorUtils;
 import com.hhp227.knu_minigroup.viewmodel.LoginViewModel;
 
 public class LoginActivity extends AppCompatActivity {
@@ -29,7 +30,7 @@ public class LoginActivity extends AppCompatActivity {
         // 액션바 없음
         this.requestWindowFeature(Window.FEATURE_NO_TITLE);
         mBinding = DataBindingUtil.setContentView(this, R.layout.activity_login);
-        mViewModel = new ViewModelProvider(this).get(LoginViewModel.class);
+        mViewModel = new ViewModelProvider(this, InjectorUtils.provideViewModelFactory()).get(LoginViewModel.class);
 
         mBinding.setViewModel(mViewModel);
         mBinding.setLifecycleOwner(this);

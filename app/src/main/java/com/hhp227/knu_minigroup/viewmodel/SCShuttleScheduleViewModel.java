@@ -14,8 +14,8 @@ public class SCShuttleScheduleViewModel extends ListViewModel<HashMap<String, St
 
     private final ScheduleRepository mScheduleRepository;
 
-    public SCShuttleScheduleViewModel() {
-        mScheduleRepository = new ScheduleRepository();
+    public SCShuttleScheduleViewModel(ScheduleRepository scheduleRepository) {
+        mScheduleRepository = scheduleRepository;
 
         fetchDataTask();
     }

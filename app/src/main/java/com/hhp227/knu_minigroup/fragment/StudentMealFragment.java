@@ -20,6 +20,7 @@ import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.hhp227.knu_minigroup.databinding.FragmentDormmealBinding;
+import com.hhp227.knu_minigroup.helper.InjectorUtils;
 import com.hhp227.knu_minigroup.viewmodel.StudentMealViewModel;
 
 import java.util.List;
@@ -50,7 +51,7 @@ public class StudentMealFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        StudentMealViewModel viewModel = new ViewModelProvider(this).get(StudentMealViewModel.class);
+        StudentMealViewModel viewModel = new ViewModelProvider(this, InjectorUtils.provideViewModelFactory()).get(StudentMealViewModel.class);
         mMenuView = new Pair[] {
                 new Pair<>(KEY_BREAKFAST, mBinding.breakfast),
                 new Pair<>(KEY_LAUNCH, mBinding.lunch),

@@ -45,6 +45,7 @@ import com.hhp227.knu_minigroup.dto.GroupItem;
 import com.hhp227.knu_minigroup.dto.RecentArticleItem;
 import com.hhp227.knu_minigroup.dto.User;
 import com.hhp227.knu_minigroup.handler.OnFragmentGroupMainEventListener;
+import com.hhp227.knu_minigroup.helper.InjectorUtils;
 import com.hhp227.knu_minigroup.viewmodel.GroupInfoViewModel;
 import com.hhp227.knu_minigroup.viewmodel.GroupMainViewModel;
 import com.hhp227.knu_minigroup.viewmodel.NotificationViewModel;
@@ -84,8 +85,8 @@ public class GroupMainFragment extends Fragment implements OnFragmentGroupMainEv
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         mBinding = FragmentGroupMainBinding.inflate(inflater, container, false);
-        mViewModel = new ViewModelProvider(this).get(GroupMainViewModel.class);
-        mNotificationViewModel = new ViewModelProvider(this).get(NotificationViewModel.class);
+        mViewModel = new ViewModelProvider(this, InjectorUtils.provideViewModelFactory()).get(GroupMainViewModel.class);
+        mNotificationViewModel = new ViewModelProvider(this, InjectorUtils.provideViewModelFactory()).get(NotificationViewModel.class);
         mAdapter = new GroupGridAdapter();
         mSliderHandler = new Handler(Looper.getMainLooper());
         mSliderRunnable = new Runnable() {

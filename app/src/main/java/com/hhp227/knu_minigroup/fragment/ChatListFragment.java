@@ -21,6 +21,7 @@ import com.hhp227.knu_minigroup.adapter.ChatRoomListAdapter;
 import com.hhp227.knu_minigroup.databinding.FragmentChatListBinding;
 import com.hhp227.knu_minigroup.dto.ChatRoomItem;
 import com.hhp227.knu_minigroup.handler.OnFragmentListEventListener;
+import com.hhp227.knu_minigroup.helper.InjectorUtils;
 import com.hhp227.knu_minigroup.viewmodel.ChatListViewModel;
 
 import java.util.List;
@@ -39,7 +40,7 @@ public class ChatListFragment extends Fragment implements OnFragmentListEventLis
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         mBinding = FragmentChatListBinding.inflate(inflater, container, false);
-        mViewModel = new ViewModelProvider(this).get(ChatListViewModel.class);
+        mViewModel = new ViewModelProvider(this, InjectorUtils.provideViewModelFactory()).get(ChatListViewModel.class);
         mAdapter = new ChatRoomListAdapter();
         return mBinding.getRoot();
     }

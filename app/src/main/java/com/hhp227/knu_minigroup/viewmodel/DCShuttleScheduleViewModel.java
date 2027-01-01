@@ -9,8 +9,8 @@ import java.util.Map;
 public class DCShuttleScheduleViewModel extends ListViewModel<Map<String, String>> {
     private final ScheduleRepository mScheduleRepository;
 
-    public DCShuttleScheduleViewModel() {
-        mScheduleRepository = new ScheduleRepository();
+    public DCShuttleScheduleViewModel(ScheduleRepository scheduleRepository) {
+        mScheduleRepository = scheduleRepository;
 
         fetchDataTask();
     }

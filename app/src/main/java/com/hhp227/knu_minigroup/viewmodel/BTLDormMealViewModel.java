@@ -7,9 +7,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class BTLDormMealViewModel extends ListViewModel<String> {
-    private final MealRepository mMealRepository = new MealRepository();
+    private final MealRepository mMealRepository;
 
-    public BTLDormMealViewModel() {
+    public BTLDormMealViewModel(MealRepository mealRepository) {
+        mMealRepository = mealRepository;
+
         fetchDataTask();
     }
 

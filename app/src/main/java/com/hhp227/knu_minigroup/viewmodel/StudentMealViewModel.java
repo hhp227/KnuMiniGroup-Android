@@ -17,9 +17,11 @@ public class StudentMealViewModel extends ListViewModel<Pair<String, String>> {
     public static final String KEY_LAUNCH = MealRepository.KEY_LAUNCH;
     public static final String KEY_DINNER = MealRepository.KEY_DINNER;
 
-    private final MealRepository mMealRepository = new MealRepository();
+    private final MealRepository mMealRepository;
 
-    public StudentMealViewModel(SavedStateHandle savedStateHandle) {
+    public StudentMealViewModel(SavedStateHandle savedStateHandle, MealRepository mealRepository) {
+        mMealRepository = mealRepository;
+
         fetchDataTask(savedStateHandle.get("id"));
     }
 

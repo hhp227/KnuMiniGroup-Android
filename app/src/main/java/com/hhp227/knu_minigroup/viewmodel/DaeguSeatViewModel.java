@@ -9,9 +9,11 @@ import java.util.List;
 public class DaeguSeatViewModel extends ListViewModel<SeatItem> {
     private static final String CAMPUS_ID = "1";
 
-    private final SeatRepository mSeatRepository = new SeatRepository();
+    private final SeatRepository mSeatRepository;
 
-    public DaeguSeatViewModel() {
+    public DaeguSeatViewModel(SeatRepository seatRepository) {
+        mSeatRepository = seatRepository;
+
         fetchDataTask(false);
     }
 

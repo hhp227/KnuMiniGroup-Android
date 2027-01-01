@@ -32,6 +32,7 @@ import com.hhp227.knu_minigroup.databinding.FragmentDefaultSettingBinding;
 import com.hhp227.knu_minigroup.dto.GroupItem;
 import com.hhp227.knu_minigroup.handler.OnFragmentDefaultSettingEventListener;
 import com.hhp227.knu_minigroup.helper.BitmapUtil;
+import com.hhp227.knu_minigroup.helper.InjectorUtils;
 import com.hhp227.knu_minigroup.viewmodel.DefaultSettingViewModel;
 
 public class DefaultSettingFragment extends Fragment implements OnFragmentDefaultSettingEventListener {
@@ -72,7 +73,7 @@ public class DefaultSettingFragment extends Fragment implements OnFragmentDefaul
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         mBinding = FragmentDefaultSettingBinding.inflate(inflater, container, false);
-        mViewModel = new ViewModelProvider(this).get(DefaultSettingViewModel.class);
+        mViewModel = new ViewModelProvider(this, InjectorUtils.provideViewModelFactory()).get(DefaultSettingViewModel.class);
         mProgressDialog = new ProgressDialog(requireContext());
         ActivityResultCallback<ActivityResult> activityResultCallback = new ActivityResultCallback<ActivityResult>() {
             @Override

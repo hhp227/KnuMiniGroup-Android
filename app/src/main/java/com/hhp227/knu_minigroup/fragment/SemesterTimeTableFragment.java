@@ -13,6 +13,7 @@ import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.hhp227.knu_minigroup.databinding.FragmentTimetableBinding;
+import com.hhp227.knu_minigroup.helper.InjectorUtils;
 import com.hhp227.knu_minigroup.viewmodel.SemesterTimeTableViewModel;
 
 public class SemesterTimeTableFragment extends Fragment {
@@ -31,7 +32,7 @@ public class SemesterTimeTableFragment extends Fragment {
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         mBinding = FragmentTimetableBinding.inflate(inflater, container, false);
-        mViewModel = new ViewModelProvider(this).get(SemesterTimeTableViewModel.class);
+        mViewModel = new ViewModelProvider(this, InjectorUtils.provideViewModelFactory()).get(SemesterTimeTableViewModel.class);
         return mBinding.getRoot();
     }
 

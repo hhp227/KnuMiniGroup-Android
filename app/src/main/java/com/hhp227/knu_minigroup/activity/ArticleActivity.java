@@ -30,6 +30,7 @@ import com.hhp227.knu_minigroup.dto.ArticleItem;
 import com.hhp227.knu_minigroup.dto.ReplyItem;
 import com.hhp227.knu_minigroup.fragment.Tab1Fragment;
 import com.hhp227.knu_minigroup.handler.OnActivityArticleEventListener;
+import com.hhp227.knu_minigroup.helper.InjectorUtils;
 import com.hhp227.knu_minigroup.helper.ReportHelper;
 import com.hhp227.knu_minigroup.viewmodel.ArticleViewModel;
 
@@ -55,7 +56,7 @@ public class ArticleActivity extends AppCompatActivity implements OnActivityArti
         super.onCreate(savedInstanceState);
         mActivityArticleBinding = DataBindingUtil.setContentView(this, R.layout.activity_article);
         mArticleDetailBinding = ArticleDetailBinding.inflate(getLayoutInflater());
-        mViewModel = new ViewModelProvider(this).get(ArticleViewModel.class);
+        mViewModel = new ViewModelProvider(this, InjectorUtils.provideViewModelFactory()).get(ArticleViewModel.class);
         mAdapter = new ReplyListAdapter();
 
         mActivityArticleBinding.setLifecycleOwner(this);

@@ -18,6 +18,7 @@ import com.hhp227.knu_minigroup.adapter.SeatListAdapter;
 import com.hhp227.knu_minigroup.databinding.FragmentSeatBinding;
 import com.hhp227.knu_minigroup.dto.SeatItem;
 import com.hhp227.knu_minigroup.handler.OnFragmentListEventListener;
+import com.hhp227.knu_minigroup.helper.InjectorUtils;
 import com.hhp227.knu_minigroup.viewmodel.DaeguSeatViewModel;
 
 import java.util.List;
@@ -36,7 +37,7 @@ public class DaeguSeatFragment extends Fragment implements OnFragmentListEventLi
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         mBinding = FragmentSeatBinding.inflate(inflater, container, false);
-        mViewModel = new ViewModelProvider(this).get(DaeguSeatViewModel.class);
+        mViewModel = new ViewModelProvider(this, InjectorUtils.provideViewModelFactory()).get(DaeguSeatViewModel.class);
         mAdapter = new SeatListAdapter();
         return mBinding.getRoot();
     }

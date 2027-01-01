@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.Map;
 
 public class NotificationViewModel extends ListViewModel<Map.Entry<String, NotificationItem>> {
-    private final NotificationRepository mNotificationRepository = new NotificationRepository();
+    private final NotificationRepository mNotificationRepository;
 
     private final User mUser = AppController.getInstance().getPreferenceManager().getUser();
 
@@ -30,7 +30,9 @@ public class NotificationViewModel extends ListViewModel<Map.Entry<String, Notif
         }
     });
 
-    public NotificationViewModel() {
+    public NotificationViewModel(NotificationRepository notificationRepository) {
+        mNotificationRepository = notificationRepository;
+
         if (mUser != null) {
             observeNotifications();
         }
