@@ -82,43 +82,49 @@ public class MainActivity extends AppCompatActivity implements OnActivityMainEve
                 getString(R.string.admob_app_id);
             }
         });
-        getSupportFragmentManager().beginTransaction().replace(R.id.content_frame, new GroupMainFragment()).commit();
+        // 화면이 다시 만들어질 때는 보고 있던 화면과 선택된 메뉴가 함께 복원된다
+        if (savedInstanceState == null) {
+            getSupportFragmentManager().beginTransaction().replace(R.id.content_frame, new GroupMainFragment()).commit();
+            mBinding.navView.setCheckedItem(R.id.nav_menu1);
+        }
         mBinding.navView.setNavigationItemSelectedListener(new NavigationView.OnNavigationItemSelectedListener() {
             @Override
             public boolean onNavigationItemSelected(@NonNull MenuItem item) {
-                Fragment fragment = null;
+                if (!item.isChecked()) {
+                    Fragment fragment = null;
 
-                switch (item.getItemId()) {
-                    case R.id.nav_menu1:
-                        fragment = GroupMainFragment.newInstance();
-                        break;
-                    case R.id.nav_menu2:
-                        fragment = UnivNoticeFragment.newInstance();
-                        break;
-                    case R.id.nav_menu3:
-                        fragment = TimetableFragment.newInstance();
-                        break;
-                    case R.id.nav_menu4:
-                        fragment = SeatFragment.newInstance();
-                        break;
-                    case R.id.nav_menu5:
-                        fragment = BusFragment.newInstance();
-                        break;
-                    case R.id.nav_menu6:
-                        fragment = MealFragment.newInstance();
-                        break;
-                    case R.id.nav_menu7:
-                        fragment = ChatListFragment.newInstance();
-                        break;
-                    case R.id.nav_menu8:
-                        logout();
-                        break;
-                }
-                if (fragment != null) {
-                    FragmentTransaction fragmentTransaction = getSupportFragmentManager().beginTransaction();
+                    switch (item.getItemId()) {
+                        case R.id.nav_menu1:
+                            fragment = GroupMainFragment.newInstance();
+                            break;
+                        case R.id.nav_menu2:
+                            fragment = UnivNoticeFragment.newInstance();
+                            break;
+                        case R.id.nav_menu3:
+                            fragment = TimetableFragment.newInstance();
+                            break;
+                        case R.id.nav_menu4:
+                            fragment = SeatFragment.newInstance();
+                            break;
+                        case R.id.nav_menu5:
+                            fragment = BusFragment.newInstance();
+                            break;
+                        case R.id.nav_menu6:
+                            fragment = MealFragment.newInstance();
+                            break;
+                        case R.id.nav_menu7:
+                            fragment = ChatListFragment.newInstance();
+                            break;
+                        case R.id.nav_menu8:
+                            logout();
+                            break;
+                    }
+                    if (fragment != null) {
+                        FragmentTransaction fragmentTransaction = getSupportFragmentManager().beginTransaction();
 
-                    fragmentTransaction.replace(R.id.content_frame, fragment);
-                    fragmentTransaction.commit();
+                        fragmentTransaction.replace(R.id.content_frame, fragment);
+                        fragmentTransaction.commit();
+                    }
                 }
                 mBinding.drawerLayout.closeDrawer(GravityCompat.START);
                 return true;

@@ -112,8 +112,8 @@ public class GroupGridAdapter extends RecyclerView.Adapter {
             mLoopPagerAdapter = new LoopPagerAdapter(Arrays.asList("메인", "이미지1", "이미지2"));
             mLoopViewPager = ((BannerHolder) holder).mBinding.lvpThemeSliderPager;
 
-            mLoopViewPager.setAdapter(mLoopPagerAdapter);
             mLoopPagerAdapter.setOnClickListener(mOnClickListener);
+            mLoopViewPager.setAdapter(mLoopPagerAdapter);
             ((BannerHolder) holder).bind();
         } else if (holder instanceof ViewPagerHolder) {
             ((ViewPagerHolder) holder).bind((List<GroupItem>) mCurrentList.get(position).getValue());
@@ -311,7 +311,7 @@ public class GroupGridAdapter extends RecyclerView.Adapter {
             mBinding.unav.setAdvertiserView(mBinding.adAdvertiser);
         }
 
-        // 광고가 없으면(불러오는 중이거나 실패) 그룹이 홀수여도 줄이 채워지도록 빈 광고 칸을 그대로 보여준다
+        // 광고가 없으면(불러오는 중이거나 실패) 그룹이 홀수여도 줄이 채워지도록 안내 문구가 있는 광고 칸을 보여준다
         private void bind(NativeAd nativeAd) {
             if (!(nativeAd == null || nativeAd == mBoundAd)) {
                 mBoundAd = nativeAd;
@@ -323,6 +323,8 @@ public class GroupGridAdapter extends RecyclerView.Adapter {
                 mBinding.adAdvertiser.setText(nativeAd.getAdvertiser());
                 mBinding.adAdvertiser.setVisibility(nativeAd.getAdvertiser() != null ? View.VISIBLE : View.GONE);
                 mBinding.unav.setNativeAd(nativeAd);
+                mBinding.unav.setVisibility(View.VISIBLE);
+                mBinding.adPlaceholder.setVisibility(View.GONE);
             }
         }
     }
