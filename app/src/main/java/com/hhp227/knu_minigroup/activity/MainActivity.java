@@ -1,6 +1,7 @@
 package com.hhp227.knu_minigroup.activity;
 
 import android.Manifest;
+import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Build;
@@ -202,12 +203,25 @@ public class MainActivity extends AppCompatActivity implements OnActivityMainEve
         mUpdateDialog = new AlertDialog.Builder(this)
                 .setTitle(R.string.update_title)
                 .setMessage(R.string.update_message)
-                .setPositiveButton(R.string.update_confirm, (dialog, which) -> {
-                    mViewModel.clearAvailableVersion();
-                    StoreHelper.openStore(this);
+                .setPositiveButton(R.string.update_confirm, new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialogInterface, int i) {
+                        mViewModel.clearAvailableVersion();
+                        StoreHelper.openStore(getApplicationContext());
+                    }
                 })
-                .setNegativeButton(R.string.update_later, (dialog, which) -> mViewModel.postponeUpdate(versionCode))
-                .setOnCancelListener(dialog -> mViewModel.postponeUpdate(versionCode))
+                .setNegativeButton(R.string.update_later, new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialogInterface, int i) {
+                        mViewModel.postponeUpdate(versionCode);
+                    }
+                })
+                .setOnCancelListener(new DialogInterface.OnCancelListener() {
+                    @Override
+                    public void onCancel(DialogInterface dialogInterface) {
+                        mViewModel.postponeUpdate(versionCode);
+                    }
+                })
                 .show();
     }
 

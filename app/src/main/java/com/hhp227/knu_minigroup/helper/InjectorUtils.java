@@ -4,7 +4,6 @@ import static androidx.lifecycle.SavedStateHandleSupport.createSavedStateHandle;
 
 import androidx.lifecycle.SavedStateHandle;
 import androidx.lifecycle.ViewModelProvider;
-import androidx.lifecycle.viewmodel.CreationExtras;
 import androidx.lifecycle.viewmodel.ViewModelInitializer;
 
 import com.hhp227.knu_minigroup.data.AppUpdateRepository;
@@ -54,7 +53,6 @@ import com.hhp227.knu_minigroup.viewmodel.Tab3ViewModel;
 import com.hhp227.knu_minigroup.viewmodel.Tab4ViewModel;
 import com.hhp227.knu_minigroup.viewmodel.UpdateReplyViewModel;
 import com.hhp227.knu_minigroup.viewmodel.UserViewModel;
-import kotlin.jvm.functions.Function1;
 
 /**
  * ViewModel에 필요한 Repository를 만들어 넣어준다. Repository를 받는 ViewModel을 새로 만들면 여기에 등록해야 한다.
