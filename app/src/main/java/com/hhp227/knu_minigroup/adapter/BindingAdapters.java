@@ -19,7 +19,6 @@ import androidx.recyclerview.widget.RecyclerView;
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 import androidx.viewpager.widget.ViewPager;
 import com.bumptech.glide.Glide;
-import com.bumptech.glide.load.engine.DiskCacheStrategy;
 import com.bumptech.glide.load.model.GlideUrl;
 import com.bumptech.glide.load.model.LazyHeaders;
 import com.bumptech.glide.request.RequestOptions;
@@ -28,6 +27,7 @@ import com.google.android.material.navigation.NavigationBarView;
 import com.hhp227.knu_minigroup.R;
 import com.hhp227.knu_minigroup.dto.TimetableItem;
 import com.hhp227.knu_minigroup.dto.YouTubeItem;
+import com.hhp227.knu_minigroup.helper.ProfileImageCache;
 import com.hhp227.knu_minigroup.ui.SemesterTimetableView;
 import com.hhp227.knu_minigroup.ui.TimetableView;
 import com.hhp227.knu_minigroup.ui.YouTubeWebView;
@@ -65,6 +65,19 @@ public class BindingAdapters {
         return new GlideUrl(url, builder.build());
     }
 
+    private static void loadProfileImage(ImageView view, String url, String cookie, RequestOptions options, int errorImage) {
+        if (ProfileImageCache.isMissing(url)) {
+            Glide.with(view.getContext()).clear(view);
+            view.setImageResource(errorImage);
+        } else {
+            Glide.with(view.getContext())
+                    .load(createGlideUrl(url, cookie))
+                    .apply(options.error(errorImage).signature(ProfileImageCache.getSignature()))
+                    .listener(ProfileImageCache.LISTENER)
+                    .into(view);
+        }
+    }
+
     @BindingAdapter("imageUrl")
     public static void loadImage(ImageView view, String url) {
         if (url != null && !url.isEmpty()) {
@@ -90,26 +103,14 @@ public class BindingAdapters {
     @BindingAdapter(value = {"userImageUrl", "cookie"}, requireAll = false)
     public static void loadUserImage(ImageView view, String url, String cookie) {
         if (url != null && !url.isEmpty()) {
-            Glide.with(view.getContext())
-                    .load(createGlideUrl(url, cookie))
-                    .apply(new RequestOptions().circleCrop()
-                            .error(R.drawable.user_image_view_circle)
-                            .skipMemoryCache(true)
-                            .diskCacheStrategy(DiskCacheStrategy.NONE))
-                    .into(view);
+            loadProfileImage(view, url, cookie, new RequestOptions().circleCrop(), R.drawable.user_image_view_circle);
         }
     }
 
     @BindingAdapter(value = {"memberImageUrl", "cookie"}, requireAll = false)
     public static void loadMemberImage(ImageView view, String url, String cookie) {
         if (url != null && !url.isEmpty()) {
-            Glide.with(view.getContext())
-                    .load(createGlideUrl(url, cookie))
-                    .apply(new RequestOptions().centerCrop()
-                            .error(R.drawable.user_image_view)
-                            .skipMemoryCache(true)
-                            .diskCacheStrategy(DiskCacheStrategy.NONE))
-                    .into(view);
+            loadProfileImage(view, url, cookie, new RequestOptions().centerCrop(), R.drawable.user_image_view);
         }
     }
 

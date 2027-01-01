@@ -89,8 +89,6 @@ public class ChatActivity extends AppCompatActivity implements OnActivityChatEve
 
     private int mCurrentScrollState;
 
-    private boolean mHasSelection;
-
     private boolean mIsJumpToBottomVisible;
 
     private ActivityChatBinding mBinding;
@@ -205,7 +203,6 @@ public class ChatActivity extends AppCompatActivity implements OnActivityChatEve
 
             @Override
             public void onScroll(AbsListView view, int firstVisibleItem, int visibleItemCount, int totalItemCount) {
-                mHasSelection = firstVisibleItem + visibleItemCount > totalItemCount - 20;
                 int lastVisibleItem = firstVisibleItem + visibleItemCount - 1;
                 // ListView는 남은 스크롤 거리를 알려주지 않아 보이는 메시지의 평균 높이로 추정한다
                 int remainingHeight = visibleItemCount == 0 ? 0
@@ -233,12 +230,10 @@ public class ChatActivity extends AppCompatActivity implements OnActivityChatEve
                     }
                     return;
                 }
-                if (scrollEvent == null || (!scrollEvent.initialLoad && !mHasSelection && !scrollEvent.requestedMore)) {
-                    return;
-                }
-                try {
-                    mBinding.lvMessage.setSelection(scrollEvent.initialLoad ? scrollEvent.itemCount : scrollEvent.addedCount);
-                } catch (Exception ignored) {
+                if (scrollEvent != null && scrollEvent.requestedMore) {
+                    keepScrollPosition(scrollEvent.addedCount);
+                } else if (scrollEvent != null && scrollEvent.initialLoad) {
+                    mBinding.lvMessage.setSelection(scrollEvent.itemCount - 1);
                 }
             }
         });
@@ -495,6 +490,17 @@ public class ChatActivity extends AppCompatActivity implements OnActivityChatEve
         intent.putStringArrayListExtra("images", new ArrayList<>(Collections.singletonList(messageItem.getImage())));
         intent.putExtra("position", 0);
         startActivity(intent);
+    }
+
+    // 지난 메시지를 앞에 추가해도 보고 있던 메시지가 그 자리에 있게 한다.
+    // 맨 위에 있던 메시지는 날짜와 이름이 사라져 높이가 바뀔 수 있으므로 그다음 메시지의 위치를 기준으로 삼는다
+    private void keepScrollPosition(int addedCount) {
+        View firstChild = mBinding.lvMessage.getChildAt(0);
+        int position = mBinding.lvMessage.getFirstVisiblePosition() + addedCount + 1;
+
+        if (firstChild != null && position < mAdapter.getCount()) {
+            mBinding.lvMessage.setSelectionFromTop(position, firstChild.getBottom());
+        }
     }
 
     // 선택 칸이 열려 목록이 줄어든 다음에 맞춘다
