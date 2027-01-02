@@ -14,8 +14,8 @@ android {
         applicationId "com.hhp227.knu_minigroup"
         minSdkVersion 21
         targetSdkVersion 36
-        versionCode 33
-        versionName "1.53"
+        versionCode 34
+        versionName "1.54"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
     signingConfigs {

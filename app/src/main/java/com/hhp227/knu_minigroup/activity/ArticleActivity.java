@@ -17,6 +17,7 @@ import android.widget.Toast;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
+import androidx.arch.core.util.Function;
 import androidx.databinding.DataBindingUtil;
 import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
@@ -264,13 +265,16 @@ public class ArticleActivity extends AppCompatActivity implements OnActivityArti
             public void onChanged(ArticleItem articleItem) {
                 mArticleDetailBinding.setArticleItem(articleItem);
                 mArticleDetailBinding.setCookie(mViewModel.getCookie());
-                mArticleDetailBinding.setOnImageClickListener(position -> {
-                    Intent intent = new Intent(ArticleActivity.this, PictureActivity.class);
+                mArticleDetailBinding.setOnImageClickListener(new Function<Integer, Boolean>() {
+                    @Override
+                    public Boolean apply(Integer position) {
+                        Intent intent = new Intent(ArticleActivity.this, PictureActivity.class);
 
-                    intent.putStringArrayListExtra("images", (ArrayList<String>) articleItem.getImages());
-                    intent.putExtra("position", position);
-                    startActivity(intent);
-                    return false;
+                        intent.putStringArrayListExtra("images", (ArrayList<String>) articleItem.getImages());
+                        intent.putExtra("position", position);
+                        startActivity(intent);
+                        return false;
+                    }
                 });
             }
         });
