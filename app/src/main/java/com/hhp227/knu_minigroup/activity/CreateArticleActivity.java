@@ -34,10 +34,12 @@ import com.hhp227.knu_minigroup.R;
 import com.hhp227.knu_minigroup.adapter.WriteListAdapter;
 import com.hhp227.knu_minigroup.databinding.ActivityCreateArticleBinding;
 import com.hhp227.knu_minigroup.databinding.WriteTextBinding;
+import com.hhp227.knu_minigroup.dto.PollItem;
 import com.hhp227.knu_minigroup.dto.YouTubeItem;
 import com.hhp227.knu_minigroup.handler.OnActivityCreateArticleEventListener;
 import com.hhp227.knu_minigroup.helper.BitmapUtil;
 import com.hhp227.knu_minigroup.helper.InjectorUtils;
+import com.hhp227.knu_minigroup.ui.PollEditDialog;
 import com.hhp227.knu_minigroup.viewmodel.CreateArticleViewModel;
 
 import java.io.File;
@@ -209,6 +211,14 @@ public class CreateArticleActivity extends AppCompatActivity implements OnActivi
             default:
                 menu.setHeaderTitle("작업 선택");
                 menu.add(Menu.NONE, 1, Menu.NONE, "삭제");
+                // 헤더가 있기 때문에 포지션에서 -1을 한다
+                if (menuInfo instanceof AdapterView.AdapterContextMenuInfo) {
+                    int contentPosition = ((AdapterView.AdapterContextMenuInfo) menuInfo).position - 1;
+
+                    if (contentPosition > -1 && contentPosition < mAdapter.getCount() && mAdapter.getItem(contentPosition) instanceof PollItem) {
+                        menu.add(Menu.NONE, 5, Menu.NONE, "수정");
+                    }
+                }
                 break;
         }
     }
@@ -258,6 +268,9 @@ public class CreateArticleActivity extends AppCompatActivity implements OnActivi
                     mYouTubeSearchActivityResultLauncher.launch(ysIntent);
                 }
                 return true;
+            case 5:
+                editPoll();
+                return true;
         }
         return false;
     }
@@ -270,6 +283,27 @@ public class CreateArticleActivity extends AppCompatActivity implements OnActivi
     @Override
     public void onVideoClick(View view) {
         showContextMenu(view);
+    }
+
+    @Override
+    public void onPollClick(View view) {
+        if (mViewModel.getPollItem() != null) {
+            mViewModel.setMessage("투표는 하나만 첨부 할수 있습니다.");
+        } else {
+            PollEditDialog.show(this, null, pollItem -> mViewModel.setPollItem(pollItem));
+        }
+    }
+
+    private void editPoll() {
+        PollItem pollItem = mViewModel.getPollItem();
+
+        if (pollItem != null) {
+            if (pollItem.totalVoteCount() > 0) {
+                mViewModel.setMessage("이미 투표한 사람이 있어 투표를 수정할 수 없습니다.");
+            } else {
+                PollEditDialog.show(this, pollItem, editedItem -> mViewModel.setPollItem(editedItem));
+            }
+        }
     }
 
     private void setAppBar(Toolbar toolbar) {

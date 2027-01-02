@@ -65,7 +65,8 @@ public final class InjectorUtils {
                 return new ArticleViewModel(
                         savedStateHandle,
                         new ArticleRepository(savedStateHandle.get("grp_id"), savedStateHandle.get("grp_key")),
-                        new ReplyRepository(savedStateHandle.get("artl_key"))
+                        new ReplyRepository(savedStateHandle.get("artl_key")),
+                        new UserRepository()
                 );
             }),
             new ViewModelInitializer<>(BTLDormMealViewModel.class, extras -> new BTLDormMealViewModel(new MealRepository())),
